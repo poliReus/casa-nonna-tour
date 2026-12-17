@@ -2,1082 +2,981 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tour Virtuale 3D — Casa di Nonna (Opzione A)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tour Super 3D — Casa di Nonna (Opzione A & Opzione B)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-    <style>
+  <style>
     :root {
-      --background: #f6f4f0;
+      --bg: #f6f4f0;
       --card: #ffffff;
-      --foreground: #1e1c1a;
-      --muted-foreground: #6b655e;
+      --fg: #1d1b18;
+      --muted: #6c665e;
       --border: #e3ddd4;
-      --card-border: #e3ddd4;
       --primary: #8a643d;
-      --primary-foreground: #ffffff;
-      --error: #c44536;
-      --chart-1: #b88b58;
-      --chart-2: #d99b52;
-      --chart-3: #6c8c78;
-      --chart-4: #5a8aa8;
-      --chart-5: #9a7aa0;
+      --primary-fg: #ffffff;
+      --accent-b: #3b6b7a;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --background: #141312;
-        --card: #1d1b19;
-        --foreground: #f2eee8;
-        --muted-foreground: #a59d92;
-        --border: #312d29;
-        --card-border: #312d29;
+        --bg: #121110;
+        --card: #1c1a18;
+        --fg: #f3efe9;
+        --muted: #a69e94;
+        --border: #312d28;
         --primary: #d1a372;
-        --primary-foreground: #141312;
-        --error: #e06c5d;
+        --primary-fg: #121110;
+        --accent-b: #6fb2c7;
       }
     }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  </style>
-  <style>
     * { box-sizing: border-box; }
-    .hotspot-btn {
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    canvas { touch-action: none; user-select: none; display: block; width: 100%; height: 100%; }
+    .hs-pin {
+      position: absolute;
       transform: translate(-50%, -50%);
-      transition: transform 160ms ease, background-color 160ms ease;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 150ms ease, opacity 150ms ease;
     }
-    .hotspot-btn:hover {
-      transform: translate(-50%, -50%) scale(1.08);
+    .hs-pin:hover {
+      transform: translate(-50%, -50%) scale(1.1);
     }
-    .hotspot-pulse {
-      animation: pulseRing 2.1s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    .hs-ring {
+      animation: ringPulse 2.1s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
     }
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.65); }
+    @keyframes ringPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.72); }
       70% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); }
       100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
     }
-    .map-wall { stroke: var(--foreground); stroke-width: 2.5; fill: none; stroke-linecap: square; }
-    .map-wall-thin { stroke: var(--foreground); stroke-width: 1.6; fill: none; }
-    .map-wall-demo { stroke: var(--error); stroke-width: 1.4; stroke-dasharray: 4 3; opacity: 0.55; fill: none; }
-    .map-label { fill: var(--foreground); font-size: 12px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
-    .map-sub { fill: var(--muted-foreground); font-size: 12px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
-    .cam-pin { cursor: pointer; transition: transform 140ms ease; }
-    canvas { touch-action: none; user-select: none; }
+    .map-wall { stroke: var(--fg); stroke-width: 2.4; fill: none; stroke-linecap: square; }
+    .map-wall-thin { stroke: var(--fg); stroke-width: 1.5; fill: none; }
+    .map-lbl { fill: var(--fg); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+    .map-sub { fill: var(--muted); font-size: 10px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+    .cam-pin { cursor: pointer; }
+    .fade-flash {
+      transition: opacity 240ms ease;
+    }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div class="max-w-7xl mx-auto p-3 sm:p-5 space-y-4">
-    <!-- Top Header & Mode Switcher -->
-    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+<body class="antialiased">
+  <div class="max-w-7xl mx-auto p-3 sm:p-5 space-y-3.5">
+    <!-- Top Header: Option Switcher + Mode Switcher -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border);">
       <div>
-        <h1 class="text-base sm:text-lg font-semibold tracking-tight">Tour Virtuale Casa di Nonna · Opzione A</h1>
-        <p class="text-xs text-[var(--muted-foreground)]">~100 m² netti · Isernia · 8 viste fotorealistiche coerenti + Esplorazione 3D</p>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight">Tour Super 3D · Casa di Nonna (~100 m²)</h1>
+        <p class="text-xs" style="color: var(--muted);">Render 360° Cycles navigabili + Modello 3D Blender (.glb) in WebGL · Confronta Opzione A e B</p>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Modalità di esplorazione">
-        <button id="modePhoto" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-          Tour Fotografico (8 Viste)
-        </button>
-        <button id="mode3DFps" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
-          3D Prima Persona (Cammina)
-        </button>
-        <button id="mode3DDoll" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
-          Plastico 3D (Dollhouse)
-        </button>
+
+      <!-- Option A vs Option B Switcher -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg p-0.5 panel" role="group" aria-label="Scelta progetto">
+          <button id="btnOptA" class="px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
+            Opzione A · Suite Nord + Studio
+          </button>
+          <button id="btnOptB" class="px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
+            Opzione B · En-Suite Sud + Cinema
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Main 2-Column Workspace -->
+    <!-- Mode Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+        <button id="modePano" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border">
+          360° nei Render (Matterport)
+        </button>
+        <button id="modeGlbFps" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border">
+          3D Libero (.glb Prima Persona)
+        </button>
+        <button id="modeGlbDoll" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border">
+          Plastico 3D Reale (Orbit)
+        </button>
+      </div>
+      <div id="modeActions" class="flex items-center gap-1.5 text-xs">
+        <button id="btnToggleCeil" class="hidden px-2.5 py-1.5 rounded-lg panel cursor-pointer font-medium">Soffitti: Nascosti</button>
+        <button id="btnResetCam" class="px-2.5 py-1.5 rounded-lg panel cursor-pointer">Centra Vista</button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Stage -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <!-- Left / Main Stage (8 cols) -->
-      <section class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
-        <!-- PHOTO TOUR VIEW -->
-        <div id="photoStage" class="space-y-0">
-          <!-- Toolbar -->
-          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[var(--border)] text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="viewCounter" class="font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--primary)] font-semibold shrink-0">1 / 8</span>
-              <span id="viewTitle" class="font-semibold truncate">Ingresso → Open Space</span>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="btnSourceToggle" class="px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)] font-medium cursor-pointer" title="Alterna tra render 3D Blender 100% coerenti e concept IA">Fonte: Blender 3D</button>
-              <button id="btnPrev" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">← Prec.</button>
-              <button id="btnAuto" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">▶ Tour Auto</button>
-              <button id="btnNext" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">Succ. →</button>
-              <button id="btnJump3D" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--foreground)] bg-[var(--background)] hover:border-[var(--primary)] font-medium cursor-pointer">3D qui</button>
-            </div>
+      <!-- WebGL Viewport (8 cols) -->
+      <section class="lg:col-span-8 panel rounded-xl overflow-hidden">
+        <!-- Viewport Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b text-xs" style="border-color: var(--border);">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="hudBadge" class="font-mono px-2 py-0.5 rounded font-semibold shrink-0" style="background: var(--bg); color: var(--primary); border: 1px solid var(--border);">360°</span>
+            <span id="hudTitle" class="font-semibold truncate">Caricamento...</span>
+          </div>
+          <span id="hudHint" class="text-xs truncate" style="color: var(--muted);">Trascina per ruotare 360° · Clicca i cerchi per camminare</span>
+        </div>
+
+        <!-- 3D Canvas Container -->
+        <div id="viewportWrap" class="relative w-full aspect-[16/10] sm:aspect-video overflow-hidden" style="background: #141312;">
+          <canvas id="webglCanvas"></canvas>
+
+          <!-- 3D Projected Hotspots Layer (for 360° Pano mode) -->
+          <div id="hotspotLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+          <!-- Smooth Transition Curtain -->
+          <div id="fadeOverlay" class="fade-flash pointer-events-none absolute inset-0 opacity-0" style="background: #141312;"></div>
+
+          <!-- Loading Spinner -->
+          <div id="loaderOverlay" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-white/90" style="background: rgba(16,15,14,0.72);">
+            <div class="w-7 h-7 rounded-full border-2 border-white/25 border-t-white animate-spin"></div>
+            <span id="loaderText">Caricamento ambiente 3D...</span>
           </div>
 
-          <!-- Image Viewport with Interactive Hotspots -->
-          <div class="relative w-full aspect-video bg-[var(--background)] overflow-hidden">
-            <img id="stageImg" src="" alt="Vista stanza" class="w-full h-full object-cover block transition-opacity duration-200" />
-            <div id="imgFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[var(--card)]">
-              <p class="text-sm font-medium mb-1">Immagine locale non accessibile in questa anteprima</p>
-              <p class="text-xs text-[var(--muted-foreground)] max-w-md">Apri il file locale <code class="px-1 py-0.5 rounded bg-[var(--background)]">tour_casa/index.html</code> nel browser oppure passa alla modalità <strong>3D Prima Persona / Plastico 3D</strong> qui sopra!</p>
+          <!-- Mobile / Touch D-Pad for Free-Roam GLB FPS -->
+          <div id="fpsPad" class="hidden absolute bottom-3 left-3 flex items-center gap-1 rounded-lg p-1.5 backdrop-blur-sm" style="background: rgba(20,19,18,0.78); border: 1px solid rgba(255,255,255,0.18);">
+            <button data-mv="left" class="w-9 h-9 rounded text-white text-sm font-bold cursor-pointer" style="background: rgba(255,255,255,0.12);">←</button>
+            <div class="flex flex-col gap-1">
+              <button data-mv="fwd" class="w-9 h-9 rounded text-white text-sm font-bold cursor-pointer" style="background: rgba(255,255,255,0.12);">↑</button>
+              <button data-mv="back" class="w-9 h-9 rounded text-white text-sm font-bold cursor-pointer" style="background: rgba(255,255,255,0.12);">↓</button>
             </div>
-            <div id="hotspotLayer" class="absolute inset-0 pointer-events-none"></div>
-            <!-- Compass / Orientation Pill -->
-            <div id="compassBadge" class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)]/90 border border-[var(--border)] backdrop-blur-sm">
-              Vista verso Est / Nord-Est
-            </div>
-          </div>
-
-          <!-- Caption & Architectural Notes -->
-          <div class="p-3.5 space-y-2 border-t border-[var(--border)]">
-            <p id="viewDesc" class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed"></p>
-            <div id="viewMeta" class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]"></div>
+            <button data-mv="right" class="w-9 h-9 rounded text-white text-sm font-bold cursor-pointer" style="background: rgba(255,255,255,0.12);">→</button>
           </div>
         </div>
 
-        <!-- 3D INTERACTIVE CANVAS VIEW -->
-        <div id="stage3D" class="hidden">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[var(--border)] text-xs">
-            <div id="hint3D" class="text-[var(--muted-foreground)]">
-              <strong class="text-[var(--foreground)]">Prima Persona:</strong> usa <kbd class="px-1 py-0.5 rounded border border-[var(--border)]">W A S D</kbd> o frecce per camminare · <strong>Trascina</strong> col mouse per guardarti intorno
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button id="btnReset3D" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer">Centra Vista</button>
-              <button id="btnMatchPhoto" class="px-2.5 py-1 rounded-md border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] font-medium cursor-pointer">Vedi Foto Stanza</button>
-            </div>
-          </div>
-          <div class="relative w-full aspect-video bg-[var(--background)] overflow-hidden">
-            <canvas id="canvas3D" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
-            <!-- On-screen mobile / mouse D-pad for First-Person -->
-            <div id="fpsControls" class="absolute bottom-3 left-3 flex items-center gap-1 bg-[var(--card)]/85 border border-[var(--border)] rounded-lg p-1.5 backdrop-blur-sm">
-              <button data-move="left" class="w-8 h-8 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-bold cursor-pointer" title="Sinistra (A)">←</button>
-              <div class="flex flex-col gap-1">
-                <button data-move="fwd" class="w-8 h-8 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-bold cursor-pointer" title="Avanti (W)">↑</button>
-                <button data-move="back" class="w-8 h-8 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-bold cursor-pointer" title="Indietro (S)">↓</button>
-              </div>
-              <button data-move="right" class="w-8 h-8 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-bold cursor-pointer" title="Destra (D)">→</button>
-            </div>
-            <div id="roomHud" class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--card)]/90 border border-[var(--border)] backdrop-blur-sm">
-              Open Space · Ingresso
-            </div>
-          </div>
-          <!-- Quick Teleport Strip -->
-          <div class="px-3.5 py-2.5 border-t border-[var(--border)] flex flex-wrap items-center gap-1.5 text-xs">
-            <span class="text-[var(--muted-foreground)] mr-1">Teletrasporta:</span>
-            <div id="teleportBar" class="flex flex-wrap gap-1.5"></div>
-          </div>
+        <!-- Room Description & Quick Room Bar -->
+        <div class="p-3.5 space-y-2.5 border-t" style="border-color: var(--border);">
+          <p id="roomDesc" class="text-xs sm:text-sm leading-relaxed"></p>
+          <div id="quickNav" class="flex flex-wrap gap-1.5 text-xs"></div>
         </div>
       </section>
 
-      <!-- Right Panel: Synchronized Interactive Floor Plan + Room List (4 cols) -->
-      <aside class="lg:col-span-4 space-y-4">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+      <!-- Right Sidebar: Live Synchronized Floor Plan + Option Comparison (4 cols) -->
+      <aside class="lg:col-span-4 space-y-3.5">
+        <div class="panel rounded-xl p-3.5 space-y-2">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold">Mappa Sincronizzata (Opzione A)</span>
-            <span class="text-[var(--muted-foreground)]">Nord ↑ (Balcone Alto)</span>
+            <span id="mapTitle" class="font-semibold">Piantina Live · Opzione A</span>
+            <span style="color: var(--muted);">Nord ↑ (Balcone Alto)</span>
           </div>
-          <svg id="miniMap" viewBox="0 0 360 305" class="w-full h-auto block" role="img" aria-label="Planimetria interattiva con posizione telecamera">
-            <!-- Balconi -->
-            <rect x="85" y="10" width="250" height="24" rx="2" fill="var(--muted-foreground)" fill-opacity="0.08" stroke="var(--border)" stroke-dasharray="3 2"/>
-            <text x="210" y="22" class="map-sub">Balcone Alto (Nord)</text>
-            <rect x="52" y="268" width="80" height="24" rx="2" fill="var(--muted-foreground)" fill-opacity="0.08" stroke="var(--border)" stroke-dasharray="3 2"/>
-            <text x="92" y="280" class="map-sub">Balc. Sud</text>
-
-            <!-- Zone tints -->
-            <path d="M 85 34 L 228 34 L 228 148 L 132 148 L 132 268 L 52 268 L 52 184 L 16 184 L 16 134 L 85 134 Z" fill="var(--chart-1)" fill-opacity="0.13"/>
-            <rect x="52" y="184" width="80" height="84" fill="var(--chart-2)" fill-opacity="0.14"/>
-            <rect x="228" y="34" width="107" height="114" fill="var(--chart-3)" fill-opacity="0.14"/>
-            <rect x="282" y="148" width="53" height="36" fill="var(--chart-3)" fill-opacity="0.18"/>
-            <rect x="132" y="148" width="150" height="36" fill="var(--muted-foreground)" fill-opacity="0.08"/>
-            <rect x="132" y="184" width="46" height="84" fill="var(--chart-4)" fill-opacity="0.15"/>
-            <rect x="178" y="184" width="50" height="84" fill="var(--chart-4)" fill-opacity="0.20"/>
-            <rect x="228" y="184" width="107" height="84" fill="var(--chart-5)" fill-opacity="0.14"/>
-
-            <!-- Island & key furniture -->
-            <rect x="56" y="188" width="14" height="72" rx="1" fill="var(--card)" stroke="var(--muted-foreground)" stroke-width="1"/>
-            <rect x="88" y="176" width="22" height="58" rx="2" fill="var(--primary)" fill-opacity="0.25" stroke="var(--primary)" stroke-width="1.5"/>
-
-            <!-- Outer walls -->
-            <path d="M 85 34 L 335 34 L 335 268 L 52 268 L 52 184 L 16 184 L 16 134 L 85 134 Z" class="map-wall"/>
-            <!-- Demolished reference -->
-            <line x1="85" y1="134" x2="85" y2="148" class="map-wall-demo"/>
-            <line x1="52" y1="184" x2="132" y2="184" class="map-wall-demo"/>
-            <line x1="85" y1="148" x2="132" y2="148" class="map-wall-demo"/>
-            <!-- Kept walls -->
-            <line x1="228" y1="34" x2="228" y2="148" class="map-wall-thin"/>
-            <line x1="132" y1="148" x2="294" y2="148" class="map-wall-thin"/>
-            <line x1="322" y1="148" x2="335" y2="148" class="map-wall-thin"/>
-            <line x1="132" y1="184" x2="335" y2="184" class="map-wall-thin"/>
-            <line x1="282" y1="148" x2="282" y2="184" class="map-wall-thin"/>
-            <line x1="132" y1="184" x2="132" y2="268" class="map-wall-thin"/>
-            <line x1="178" y1="184" x2="178" y2="268" class="map-wall-thin"/>
-            <line x1="228" y1="184" x2="228" y2="268" class="map-wall-thin"/>
-            <!-- Antibagno flush door -->
-            <line x1="132" y1="148" x2="132" y2="184" stroke="var(--primary)" stroke-width="2.4"/>
-
-            <!-- Room short labels -->
-            <text x="156" y="72" class="map-label">Salone 9</text>
-            <text x="282" y="72" class="map-label">Suite 8</text>
-            <text x="308" y="166" class="map-sub">Cab.7</text>
-            <text x="206" y="166" class="map-sub">Corridoio 6</text>
-            <text x="92" y="250" class="map-sub">Cuc.2</text>
-            <text x="155" y="246" class="map-sub">B2</text>
-            <text x="203" y="246" class="map-sub">B1</text>
-            <text x="282" y="228" class="map-label">Studio 5</text>
-
-            <!-- Live Vision Cone & Camera Pins -->
-            <path id="visionCone" d="" fill="var(--primary)" fill-opacity="0.24" stroke="var(--primary)" stroke-width="1"/>
-            <g id="mapPins"></g>
-            <circle id="liveDot" cx="0" cy="0" r="5" fill="var(--primary)" stroke="var(--background)" stroke-width="2" class="hidden"/>
-          </svg>
-          <p class="text-xs text-[var(--muted-foreground)]">Clicca un numero sulla piantina (o gli hotspot sulla foto) per spostarti da una stanza all'altra.</p>
+          <svg id="miniMap" viewBox="0 0 360 305" class="w-full h-auto block"></svg>
+          <p class="text-xs" style="color: var(--muted);">Il cono visivo ruota in tempo reale con il tuo sguardo 360°. Clicca un numero per spostarti subito.</p>
         </div>
 
-        <!-- Room Index List -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1.5">
-          <div class="text-xs font-semibold px-1 pb-1 border-b border-[var(--border)]">Percorso completo (8 tappe)</div>
-          <div id="roomList" class="grid grid-cols-2 lg:grid-cols-1 gap-1 text-xs"></div>
+        <!-- Option Summary Card -->
+        <div class="panel rounded-xl p-3.5 space-y-2 text-xs">
+          <div id="optSummaryTitle" class="font-semibold text-sm"></div>
+          <ul id="optSummaryList" class="space-y-1.5 list-disc pl-4" style="color: var(--muted);"></ul>
         </div>
       </aside>
     </div>
   </div>
 
-  <script>
+  <!-- Three.js (ES Modules via esm.sh CDN) -->
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.170.0';
+    import { OrbitControls } from 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+    import { GLTFLoader } from 'https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+
     // =========================================================================
-    // 1. TOUR DATA (8 GEOMETRICALLY COHERENT VIEWPOINTS)
+    // 1. DATI COMPLETI OPZIONE A & OPZIONE B (COORDINATE BLENDER ESATTE IN METRI)
     // =========================================================================
-    const VIEWS = [
-      {
-        id: 0,
-        code: "1",
-        short: "Ingresso → Open Space",
-        title: "1 · Ingresso (1) verso Open Space",
-        img: "img_blender/01_ingresso.jpg",
-        imgAi: "img/01_ingresso.jpg",
-        compass: "Sguardo verso Est · Ingresso a Ovest",
-        desc: "Entrando da Ovest trovi subito la nicchia appendiabiti in doghe di rovere a sinistra. A destra si apre la cucina (2) con l'isola e il balcone Sud, al centro-destra la porta filomuro per il corridoio, e a sinistra il salone (9) con il balcone Nord.",
-        tags: ["Zona 1 + 2 + 9 (~38 m²)", "Doppia esposizione", "Porta filomuro antibagno"],
-        mapX: 38, mapY: 160, mapDeg: 5,
-        fps: { x: 0.9, z: 4.8, yaw: 0.12 },
-        hotspots: [
-          { x: 70, y: 66, label: "Vai in Cucina & Isola →", target: 1 },
-          { x: 35, y: 55, label: "Entra nel Salone →", target: 2 },
-          { x: 59, y: 52, label: "Apri Corridoio →", target: 3 }
+    // In Blender: X = 0..11.25 (Ovest->Est), Y = 0..9.60 (Sud->Nord), Z = 0..2.85 (Su)
+    // In Three.js: X = bx, Y = bz, Z = -by  (quindi Nord = -Z, Est = +X, Sud = +Z, Ovest = -X)
+    const OPTIONS = {
+      A: {
+        name: "Opzione A · Suite Nord + Studio",
+        glb: "models/casa_opzione_a.glb",
+        panoDir: "pano_a",
+        summaryTitle: "Opzione A — Suite Nord con Cabina Armadio + Studio Sud",
+        summary: [
+          "Open Space ~40 m² (Ingresso + Cucina con isola + Salone), doppia esposizione Nord–Sud e scarichi cucina invariati.",
+          "Camera Suite padronale a Nord (17,7 m² sul balcone grande) collegata direttamente alla Cabina Armadio (ex stanza 7) tramite vetro fumé.",
+          "Due bagni stretti e lunghi sul corridoio (Bagno 1 Padronale + Bagno 2 Ospiti & Lavanderia).",
+          "Stanza a Sud-Est (13,7 m²) dedicata a Studio Smart Working + divano letto ospiti."
+        ],
+        nodes: [
+          {
+            id: "p01_ingresso", code: "1", short: "Ingresso",
+            title: "1 · Ingresso & Transizione Open Space",
+            bx: 1.85, by: 4.45, bz: 1.52, initYaw: 70,
+            desc: "Guardati intorno a 360° dall'ingresso: dietro hai la porta blindata e le doghe in rovere con panca, a destra la cucina con l'isola e il balcone Sud, a sinistra il salone col balcone Nord, e davanti la porta filomuro del corridoio.",
+            links: [
+              { to: 1, label: "Cucina & Isola" },
+              { to: 2, label: "Salone" },
+              { to: 3, label: "Corridoio" }
+            ]
+          },
+          {
+            id: "p02_cucina", code: "2", short: "Cucina & Isola",
+            title: "2 · Cucina & Isola in Quarzo",
+            bx: 2.90, by: 2.15, bz: 1.52, initYaw: 5,
+            desc: "Sei accanto all'isola in quarzo venato: guarda verso Sud per il balcone di servizio, a Ovest per le colonne e il piano induzione (scarichi originali!), e a Nord per la vista passante fino al balcone del salone.",
+            links: [
+              { to: 0, label: "Ingresso" },
+              { to: 2, label: "Salone" },
+              { to: 3, label: "Corridoio" }
+            ]
+          },
+          {
+            id: "p03_salone", code: "3", short: "Salone",
+            title: "3 · Salone & Zona Pranzo",
+            bx: 4.95, by: 7.35, bz: 1.52, initYaw: 165,
+            desc: "Centro del salone (~23,5 m²): divano a L a Est, parete TV con doghe in rovere a Ovest, grande vetrata scorrevole sul balcone Nord e vista aperta verso il tavolo da pranzo e l'isola cucina a Sud.",
+            links: [
+              { to: 1, label: "Cucina & Isola" },
+              { to: 0, label: "Ingresso" },
+              { to: 3, label: "Corridoio" }
+            ]
+          },
+          {
+            id: "p04_corridoio", code: "4", short: "Corridoio",
+            title: "4 · Corridoio / Antibagno",
+            bx: 6.50, by: 4.28, bz: 1.52, initYaw: 90,
+            desc: "Disimpegno lungo con gola LED calda e porte filomuro: a Sud trovi Bagno 2 (Lavanderia), Bagno 1 (Padronale) e Studio; a Nord la Camera Suite; sul fondo Est l'armadiatura a filo parete.",
+            links: [
+              { to: 0, label: "Open Space" },
+              { to: 4, label: "Bagno 2 + Lav." },
+              { to: 5, label: "Bagno 1" },
+              { to: 6, label: "Camera Suite" },
+              { to: 7, label: "Studio" }
+            ]
+          },
+          {
+            id: "p05_bagno2", code: "5", short: "Bagno 2 + Lav.",
+            title: "5 · Bagno 2 Ospiti & Lavanderia",
+            bx: 4.65, by: 2.05, bz: 1.50, initYaw: 170,
+            desc: "Bagno stretto e lungo in travertino caldo: colonna lavatrice/asciugatrice, lavabo in rovere, WC sospeso, scaldasalviette in bronzo e doccia walk-in con finestra a Sud.",
+            links: [
+              { to: 3, label: "Corridoio" },
+              { to: 5, label: "Bagno 1" }
+            ]
+          },
+          {
+            id: "p06_bagno1", code: "6", short: "Bagno 1",
+            title: "6 · Bagno 1 Padronale",
+            bx: 6.72, by: 2.15, bz: 1.50, initYaw: 195,
+            desc: "Bagno principale con mobile sospeso in rovere, specchio retroilluminato, sanitari sospesi, scaldasalviette bronzo e ampia doccia walk-in XXL con nicchia LED sotto la finestra Sud.",
+            links: [
+              { to: 3, label: "Corridoio" },
+              { to: 6, label: "Camera Suite" }
+            ]
+          },
+          {
+            id: "p07_suite", code: "7", short: "Suite + Cabina",
+            title: "7 · Camera Suite & Cabina Armadio",
+            bx: 8.65, by: 7.15, bz: 1.52, initYaw: 100,
+            desc: "Camera padronale con parete testiera in calce taupe, lampade pendenti in bronzo, balcone Nord a sinistra e porta scorrevole in vetro fumé aperta sulla Cabina Armadio illuminata a destra.",
+            links: [
+              { to: 3, label: "Corridoio" },
+              { to: 7, label: "Studio" }
+            ]
+          },
+          {
+            id: "p08_studio", code: "8", short: "Studio",
+            title: "8 · Studio Smart Working & Ospiti",
+            bx: 9.45, by: 1.95, bz: 1.52, initYaw: 185,
+            desc: "Stanza polivalente allineata alla camera Nord: scrivania in rovere e libreria LED a Ovest, divano letto ospiti a Est e ampia finestra luminosa a Sud.",
+            links: [
+              { to: 3, label: "Corridoio" },
+              { to: 6, label: "Camera Suite" }
+            ]
+          }
         ]
       },
-      {
-        id: 1,
-        code: "2",
-        short: "Cucina & Isola → Salone",
-        title: "2 · Cucina (2) con Isola guardando il Salone (9)",
-        img: "img_blender/02_cucina_salone.jpg",
-        imgAi: "img/02_cucina_salone.jpg",
-        compass: "Sguardo verso Nord · Balcone Cucina alle spalle",
-        desc: "Con il balcone di servizio alle spalle (Sud), guardi lungo l'isola parallela alle colonne cucina (scarichi fissi sulla parete Ovest!). A sinistra noti l'apertura dell'ingresso (1), a destra la porta filomuro del corridoio, e davanti il salone che si allarga fino al balcone Nord.",
-        tags: ["Scarichi invariati", "Isola con 3 sgabelli", "Vista passante Sud → Nord"],
-        mapX: 98, mapY: 248, mapDeg: -88,
-        fps: { x: 3.1, z: 8.5, yaw: -Math.PI / 2 },
-        hotspots: [
-          { x: 52, y: 52, label: "Avanza in Salone →", target: 2 },
-          { x: 81, y: 56, label: "Entra nel Corridoio →", target: 3 },
-          { x: 32, y: 54, label: "← Torna all'Ingresso", target: 0 }
-        ]
-      },
-      {
-        id: 2,
-        code: "3",
-        short: "Salone → Isola & Cucina",
-        title: "3 · Salone (9) guardando verso Isola e Cucina (2)",
-        img: "img_blender/03_salone_cucina.jpg",
-        imgAi: "img/03_salone_cucina.jpg",
-        compass: "Sguardo verso Sud · Balcone Alto alle spalle",
-        desc: "Controcampo esatto a 180° dal balcone Nord: a sinistra il divano a L e la porta filomuro verso il corridoio, a destra la parete TV in rovere e l'imbocco dell'ingresso (1), sul fondo l'isola, la cucina e la luce naturale del balcone Sud.",
-        tags: ["Salone ~22 m²", "Controcampo 180° coerente", "Luce Nord + Sud"],
-        mapX: 162, mapY: 56, mapDeg: 102,
-        fps: { x: 5.5, z: 0.9, yaw: Math.PI / 2 + 0.2 },
-        hotspots: [
-          { x: 56, y: 58, label: "Vai all'Isola & Cucina →", target: 1 },
-          { x: 78, y: 55, label: "Vai all'Ingresso →", target: 0 },
-          { x: 25, y: 50, label: "← Apri Corridoio", target: 3 }
-        ]
-      },
-      {
-        id: 3,
-        code: "4",
-        short: "Corridoio / Disimpegno",
-        title: "4 · Corridoio / Antibagno (6)",
-        img: "img_blender/04_corridoio.jpg",
-        imgAi: "img/04_corridoio.jpg",
-        compass: "Sguardo verso Est · Da porta filomuro",
-        desc: "Disimpegno lungo e pulito con porte filomuro a tutta altezza e gola LED a soffitto: a destra le 3 porte di Bagno 2 (Lavanderia), Bagno 1 (Padronale) e Studio (5); in fondo a sinistra l'accesso alla Camera Suite (8); sul fondo armadiatura a muro a filo parete.",
-        tags: ["Antibagno a norma", "3 porte a dx · 1 a sx", "Armadio a muro sul fondo"],
-        mapX: 148, mapY: 166, mapDeg: 0,
-        fps: { x: 4.7, z: 5.1, yaw: 0 },
-        hotspots: [
-          { x: 76, y: 58, label: "Bagno 2 + Lavanderia →", target: 4 },
-          { x: 64, y: 55, label: "Bagno 1 Padronale →", target: 5 },
-          { x: 40, y: 56, label: "← Camera Suite (8)", target: 6 },
-          { x: 59, y: 54, label: "Studio / Ospiti (5) →", target: 7 }
-        ]
-      },
-      {
-        id: 4,
-        code: "5",
-        short: "Bagno 2 + Lavanderia",
-        title: "5 · Bagno 2 Ospiti & Lavanderia (3)",
-        img: "img_blender/05_bagno_lavanderia.jpg",
-        imgAi: "img/05_bagno_lavanderia.jpg",
-        compass: "Sguardo verso Sud · Pianta stretta e lunga",
-        desc: "Sfrutta la pianta stretta e lunga perpendicolare al corridoio: a sinistra (parete scarichi condivisa col Bagno 1) colonna chiusa con lavatrice/asciugatrice impilate, mobile lavabo in rovere e WC sospeso; sul fondo doccia walk-in con finestra.",
-        tags: ["~5,5 m² · Scarichi condivisi", "Lavanderia a scomparsa", "Doccia walk-in"],
-        mapX: 155, mapY: 198, mapDeg: 90,
-        fps: { x: 5.0, z: 6.2, yaw: Math.PI / 2 },
-        hotspots: [
-          { x: 18, y: 86, label: "← Torna in Corridoio", target: 3 },
-          { x: 82, y: 86, label: "Passa al Bagno 1 →", target: 5 }
-        ]
-      },
-      {
-        id: 5,
-        code: "6",
-        short: "Bagno 1 Padronale",
-        title: "6 · Bagno 1 Padronale (4)",
-        img: "img_blender/06_bagno_padronale.jpg",
-        imgAi: "img/06_bagno_padronale.jpg",
-        compass: "Sguardo verso Sud · Pianta stretta e lunga",
-        desc: "Bagno principale in gres effetto travertino caldo e rubinetteria bronzo spazzolato: lungo la parete destra (condivisa col Bagno 2) mobile sospeso con specchio retroilluminato e sanitari filomuro; sul fondo ampia doccia walk-in a tutta larghezza sotto la finestra.",
-        tags: ["~6–8 m² · Walk-in XXL", "Travertino & bronzo", "Scarichi su parete condivisa"],
-        mapX: 203, mapY: 198, mapDeg: 90,
-        fps: { x: 6.7, z: 6.2, yaw: Math.PI / 2 },
-        hotspots: [
-          { x: 18, y: 86, label: "← Torna in Corridoio", target: 3 },
-          { x: 82, y: 86, label: "Vai in Camera Suite →", target: 6 }
-        ]
-      },
-      {
-        id: 6,
-        code: "7",
-        short: "Camera Suite + Cabina",
-        title: "7 · Camera Suite (8) + Cabina Armadio (7)",
-        img: "img_blender/07_suite_cabina.jpg",
-        imgAi: "img/07_suite_cabina.jpg",
-        compass: "Sguardo verso Est · Balcone Alto a sx, Cabina a dx",
-        desc: "Stanza matrimoniale ampia (~17 m²) con portafinestra sul Balcone Alto a sinistra (Nord) e porta scorrevole in vetro fumé a destra (Sud) che collega direttamente l'ex stanza 7 trasformata in Cabina Armadio walk-in illuminata.",
-        tags: ["Suite ~17 m² + Cabina ~5 m²", "Vetro fumé", "Accesso Balcone Alto"],
-        mapX: 242, mapY: 96, mapDeg: 0,
-        fps: { x: 8.1, z: 2.2, yaw: 0 },
-        hotspots: [
-          { x: 16, y: 86, label: "← Torna in Corridoio", target: 3 },
-          { x: 82, y: 86, label: "Vai allo Studio (5) →", target: 7 }
-        ]
-      },
-      {
-        id: 7,
-        code: "8",
-        short: "Studio / Stanza Ospiti",
-        title: "8 · Studio Home Office & Ospiti (5)",
-        img: "img_blender/08_studio.jpg",
-        imgAi: "img/08_studio.jpg",
-        compass: "Sguardo verso Sud · Allineata a Camera 8",
-        desc: "Stanza polivalente (~13–14 m²) allineata alla Camera 8: postazione smart working in rovere naturale accanto alla libreria LED a tutta altezza a destra (parete Ovest), divano letto per ospiti/relax a sinistra (parete Est) e ampia finestra a Sud.",
-        tags: ["~13–14 m² · Smart working", "Libreria LED su misura", "Divano letto ospiti"],
-        mapX: 278, mapY: 196, mapDeg: 90,
-        fps: { x: 9.5, z: 6.2, yaw: Math.PI / 2 },
-        hotspots: [
-          { x: 18, y: 86, label: "← Torna in Corridoio", target: 3 },
-          { x: 82, y: 86, label: "Riparti dall'Ingresso →", target: 0 }
+
+      B: {
+        name: "Opzione B · En-Suite Sud + Cinema",
+        glb: "models/casa_opzione_b.glb",
+        panoDir: "pano_b",
+        summaryTitle: "Opzione B — Camera con Bagno En-Suite + Lavanderia + Studio/Home Cinema",
+        summary: [
+          "Open Space ~40 m² invariato (Ingresso + Cucina con isola + Salone, scarichi fissi).",
+          "Stanza di sotto (Sud-Est, 13,7 m²) diventa la Camera Padronale collegata direttamente al Bagno 4 privato En-Suite tramite porta in vetro fumé.",
+          "Bagno 3 resta accessibile dal corridoio come Bagno Ospiti + Lavanderia super attrezzata.",
+          "Stanza dietro il Salone (Nord-Est, 17,7 m² sul balcone grande) diventa Sala Home Cinema 115\" con parete acustica in noce + postazione Studio con tende oscuranti!"
+        ],
+        nodes: [
+          {
+            id: "p01_ingresso", code: "1", short: "Ingresso",
+            title: "1 · Ingresso & Transizione Open Space",
+            bx: 1.85, by: 4.45, bz: 1.52, initYaw: 70,
+            desc: "Ingresso identico con doghe in rovere e vista passante tra cucina con isola a destra, salone a sinistra e porta filomuro del corridoio davanti.",
+            links: [
+              { to: 1, label: "Cucina & Isola" },
+              { to: 2, label: "Salone" },
+              { to: 3, label: "Corridoio" }
+            ]
+          },
+          {
+            id: "p02_cucina", code: "2", short: "Cucina & Isola",
+            title: "2 · Cucina & Isola in Quarzo",
+            bx: 2.90, by: 2.15, bz: 1.52, initYaw: 5,
+            desc: "Zona cucina operativa con isola in quarzo venato, scarichi invariati sulla parete Ovest e vista passante fino al balcone Nord del salone.",
+            links: [
+              { to: 0, label: "Ingresso" },
+              { to: 2, label: "Salone" },
+              { to: 3, label: "Corridoio" }
+            ]
+          },
+          {
+            id: "p03_salone", code: "3", short: "Salone",
+            title: "3 · Salone & Zona Pranzo",
+            bx: 4.95, by: 7.35, bz: 1.52, initYaw: 165,
+            desc: "Ampio soggiorno luminoso sul balcone Nord; subito dietro la parete Est del divano trovi la nuova Sala Home Cinema / Studio.",
+            links: [
+              { to: 1, label: "Cucina & Isola" },
+              { to: 0, label: "Ingresso" },
+              { to: 3, label: "Corridoio" }
+            ]
+          },
+          {
+            id: "p04_corridoio", code: "4", short: "Corridoio",
+            title: "4 · Corridoio / Antibagno (più pulito!)",
+            bx: 6.50, by: 4.28, bz: 1.52, initYaw: 90,
+            desc: "Chiudendo l'accesso corridoio al Bagno 4 (ora En-Suite!), il corridoio ha solo le porte di Lavanderia/Ospiti (Sud), Studio/Cinema (Nord), Camera Padronale (Sud-Est) e Cabina Armadio (fondo Est).",
+            links: [
+              { to: 0, label: "Open Space" },
+              { to: 4, label: "Bagno & Lavanderia" },
+              { to: 6, label: "Studio & Cinema" },
+              { to: 7, label: "Camera Suite" }
+            ]
+          },
+          {
+            id: "p05_lavanderia", code: "5", short: "Lavanderia",
+            title: "5 · Bagno Ospiti & Lavanderia Attrezzata",
+            bx: 4.65, by: 2.05, bz: 1.50, initYaw: 170,
+            desc: "Spazio lavanderia completo con colonna lavatrice/asciugatrice, piano lavoro e lavatoio in rovere/quarzo, WC sospeso, scaldasalviette e doccia sul fondo Sud.",
+            links: [
+              { to: 3, label: "Corridoio" }
+            ]
+          },
+          {
+            id: "p06_bagno_ensuite", code: "6", short: "Bagno En-Suite",
+            title: "6 · Bagno Privato En-Suite (da Camera 5)",
+            bx: 6.72, by: 2.15, bz: 1.50, initYaw: 195,
+            desc: "Bagno padronale privato accessibile direttamente dalla Camera 5 tramite porta in vetro fumé! Travertino caldo, specchio LED, bronzo spazzolato e doccia walk-in XXL.",
+            links: [
+              { to: 7, label: "Torna in Camera Suite" }
+            ]
+          },
+          {
+            id: "p07_cinema_studio", code: "7", short: "Studio & Cinema",
+            title: "7 · Sala Home Cinema 115\" & Studio (dietro il Salone)",
+            bx: 9.35, by: 7.15, bz: 1.52, initYaw: 95,
+            desc: "Dietro il salone (17,7 m² sul balcone Nord): parete acustica in doghe di noce scuro con maxi schermo 115\" retroilluminato e torri audio, divano cinema profondo antracite e postazione Studio con tende oscuranti blackout sul lato Nord!",
+            links: [
+              { to: 3, label: "Corridoio" },
+              { to: 7, label: "Camera Suite" }
+            ]
+          },
+          {
+            id: "p08_camera_suite", code: "8", short: "Camera En-Suite",
+            title: "8 · Camera Padronale con Bagno En-Suite",
+            bx: 8.65, by: 1.85, bz: 1.52, initYaw: 105,
+            desc: "Stanza di sotto trasformata in Master Suite accogliente: letto King su parete materica calda, armadiatura filomuro a Ovest e accesso diretto attraverso il vetro fumé al tuo Bagno Privato En-Suite!",
+            links: [
+              { to: 5, label: "Entra nel Bagno En-Suite" },
+              { to: 3, label: "Corridoio" },
+              { to: 6, label: "Studio & Cinema" }
+            ]
+          }
         ]
       }
-    ];
+    };
 
     // =========================================================================
-    // 2. PHOTO TOUR CONTROLLER + SYNCHRONIZED SVG MINIMAP
+    // 2. THREE.JS WEBGL ENGINE (360° PANO SPHERE + REAL GLB FPS + REAL GLB ORBIT)
     // =========================================================================
-    let currentView = 0;
-    let currentMode = 'photo'; // 'photo' | 'fps' | 'doll'
-    let photoSource = 'blender'; // 'blender' (100% coherent) | 'ai' (moodboard)
-    let autoTimer = null;
-
-    const stageImg = document.getElementById('stageImg');
-    const imgFallback = document.getElementById('imgFallback');
+    const canvas = document.getElementById('webglCanvas');
+    const wrap = document.getElementById('viewportWrap');
     const hotspotLayer = document.getElementById('hotspotLayer');
-    const viewCounter = document.getElementById('viewCounter');
-    const viewTitle = document.getElementById('viewTitle');
-    const viewDesc = document.getElementById('viewDesc');
-    const viewMeta = document.getElementById('viewMeta');
-    const compassBadge = document.getElementById('compassBadge');
-    const mapPins = document.getElementById('mapPins');
-    const visionCone = document.getElementById('visionCone');
-    const liveDot = document.getElementById('liveDot');
-    const roomList = document.getElementById('roomList');
-    const teleportBar = document.getElementById('teleportBar');
+    const fadeOverlay = document.getElementById('fadeOverlay');
+    const loaderOverlay = document.getElementById('loaderOverlay');
+    const loaderText = document.getElementById('loaderText');
+    const hudBadge = document.getElementById('hudBadge');
+    const hudTitle = document.getElementById('hudTitle');
+    const hudHint = document.getElementById('hudHint');
+    const roomDesc = document.getElementById('roomDesc');
+    const quickNav = document.getElementById('quickNav');
+    const fpsPad = document.getElementById('fpsPad');
+    const btnToggleCeil = document.getElementById('btnToggleCeil');
 
-    stageImg.onerror = () => {
-      imgFallback.classList.remove('hidden');
-    };
-    stageImg.onload = () => {
-      imgFallback.classList.add('hidden');
-    };
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    function buildMapPinsAndLists() {
-      mapPins.innerHTML = VIEWS.map(v => `
-        <g class="cam-pin" data-idx="${v.id}">
-          <circle cx="${v.mapX}" cy="${v.mapY}" r="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
-          <text x="${v.mapX}" y="${v.mapY + 0.5}" font-size="12" font-weight="700" fill="var(--foreground)" text-anchor="middle" dominant-baseline="middle">${v.code}</text>
-        </g>
-      `).join('');
+    // Scene 1: 360° Equirectangular Panorama Sphere
+    const panoScene = new THREE.Scene();
+    const panoCam = new THREE.PerspectiveCamera(72, 16 / 9, 0.1, 200);
+    const sphereGeo = new THREE.SphereGeometry(50, 64, 32);
+    sphereGeo.scale(-1, 1, 1);
+    const panoMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const panoSphere = new THREE.Mesh(sphereGeo, panoMat);
+    // Allinea u=0.5 (Nord Blender) esattamente a -Z (Nord Three.js) e u=0.75 (Est) a +X!
+    panoSphere.rotation.y = -Math.PI / 2;
+    panoScene.add(panoSphere);
 
-      mapPins.querySelectorAll('.cam-pin').forEach(pin => {
-        pin.addEventListener('click', () => {
-          const idx = Number(pin.dataset.idx);
-          selectView(idx, true);
-        });
-      });
+    // Scene 2: Real Blender .glb 3D Scene (shared for Free-Roam FPS & Dollhouse Orbit)
+    const glbScene = new THREE.Scene();
+    glbScene.background = new THREE.Color(0x1b232e);
+    const glbCam = new THREE.PerspectiveCamera(62, 16 / 9, 0.08, 120);
+    const orbit = new OrbitControls(glbCam, canvas);
+    orbit.enableDamping = true;
+    orbit.dampingFactor = 0.08;
+    orbit.maxPolarAngle = Math.PI * 0.485;
+    orbit.enabled = false;
 
-      roomList.innerHTML = VIEWS.map(v => `
-        <button data-idx="${v.id}" class="room-item w-full text-left px-2.5 py-1.5 rounded-lg border border-transparent hover:bg-[var(--background)] flex items-center gap-2 cursor-pointer transition-colors">
-          <span class="w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center shrink-0 border border-[var(--border)]">${v.code}</span>
-          <span class="truncate">${v.short}</span>
-        </button>
-      `).join('');
+    // PBR Lighting for GLB scene
+    const hemi = new THREE.HemisphereLight(0xfff8ee, 0x5c5044, 1.15);
+    glbScene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff1dc, 1.45);
+    sun.position.set(14, 18, -10);
+    glbScene.add(sun);
+    const fill = new THREE.DirectionalLight(0xdbe8ff, 0.55);
+    fill.position.set(-10, 10, 12);
+    glbScene.add(fill);
 
-      roomList.querySelectorAll('.room-item').forEach(btn => {
-        btn.addEventListener('click', () => selectView(Number(btn.dataset.idx), true));
-      });
+    const texLoader = new THREE.TextureLoader();
+    const gltfLoader = new GLTFLoader();
+    const texCache = new Map();
+    const glbCache = new Map();
 
-      teleportBar.innerHTML = VIEWS.map(v => `
-        <button data-idx="${v.id}" class="tp-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">${v.code} · ${v.short.split('→')[0].trim()}</button>
-      `).join('');
+    // App State
+    let activeOpt = 'A';
+    let activeMode = 'pano'; // 'pano' | 'fps' | 'doll'
+    let activeNodeIdx = 0;
+    let hideCeilings = true;
+    let activeGlbRoot = null;
 
-      teleportBar.querySelectorAll('.tp-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.idx);
-          currentView = idx;
-          teleportFpsTo(VIEWS[idx].fps);
-          if (currentMode === 'doll') setMode('fps');
-          updateMapHighlights();
-        });
-      });
+    // Look angles (yaw in radians: 0 = North (-Z), +PI/2 = East (+X), PI = South (+Z))
+    const look = { yaw: 0, pitch: 0, fov: 72 };
+    const fpsPos = { x: 1.85, y: 1.52, z: -4.45 };
+
+    function setLoading(show, msg = "Caricamento...") {
+      loaderText.textContent = msg;
+      loaderOverlay.classList.toggle('hidden', !show);
     }
-
-    function setCone(cx, cy, deg) {
-      const rad = (deg * Math.PI) / 180;
-      const spread = (34 * Math.PI) / 180;
-      const len = 46;
-      const x1 = cx + Math.cos(rad - spread) * len;
-      const y1 = cy + Math.sin(rad - spread) * len;
-      const x2 = cx + Math.cos(rad + spread) * len;
-      const y2 = cy + Math.sin(rad + spread) * len;
-      visionCone.setAttribute('d', `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${len} ${len} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`);
-    }
-
-    function updateMapHighlights() {
-      const v = VIEWS[currentView];
-      if (currentMode === 'photo') {
-        setCone(v.mapX, v.mapY, v.mapDeg);
-        liveDot.classList.add('hidden');
-      }
-      mapPins.querySelectorAll('.cam-pin').forEach(pin => {
-        const active = Number(pin.dataset.idx) === currentView && currentMode === 'photo';
-        const c = pin.querySelector('circle');
-        const t = pin.querySelector('text');
-        c.setAttribute('fill', active ? 'var(--primary)' : 'var(--card)');
-        t.setAttribute('fill', active ? 'var(--primary-foreground)' : 'var(--foreground)');
-      });
-      roomList.querySelectorAll('.room-item').forEach(btn => {
-        const active = Number(btn.dataset.idx) === currentView;
-        btn.className = active
-          ? 'room-item w-full text-left px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--foreground)] font-semibold flex items-center gap-2 cursor-pointer'
-          : 'room-item w-full text-left px-2.5 py-1.5 rounded-lg border border-transparent hover:bg-[var(--background)] text-[var(--muted-foreground)] flex items-center gap-2 cursor-pointer';
-      });
-    }
-
-    function selectView(idx, sync3D = false) {
-      currentView = (idx + VIEWS.length) % VIEWS.length;
-      const v = VIEWS[currentView];
-      stageImg.src = photoSource === 'blender' ? v.img : v.imgAi;
-      stageImg.alt = v.title;
-      viewCounter.textContent = `${currentView + 1} / ${VIEWS.length}`;
-      viewTitle.textContent = v.title;
-      compassBadge.textContent = v.compass;
-      viewDesc.textContent = v.desc;
-      viewMeta.innerHTML = v.tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">${t}</span>`).join('');
-
-      hotspotLayer.innerHTML = v.hotspots.map(h => `
-        <button data-target="${h.target}" style="left:${h.x}%;top:${h.y}%;"
-          class="hotspot-btn hotspot-pulse pointer-events-auto absolute px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--card)]/90 text-[var(--foreground)] border border-[var(--primary)] shadow-md cursor-pointer backdrop-blur-sm whitespace-nowrap">
-          ${h.label}
-        </button>
-      `).join('');
-
-      hotspotLayer.querySelectorAll('button').forEach(b => {
-        b.addEventListener('click', () => {
-          stopAuto();
-          selectView(Number(b.dataset.target), true);
-        });
-      });
-
-      if (sync3D) {
-        teleportFpsTo(v.fps);
-      }
-      updateMapHighlights();
-    }
-
-    function stopAuto() {
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
-        document.getElementById('btnAuto').textContent = '▶ Tour Auto';
-      }
-    }
-
-    document.getElementById('btnSourceToggle').addEventListener('click', (e) => {
-      photoSource = photoSource === 'blender' ? 'ai' : 'blender';
-      e.target.textContent = photoSource === 'blender' ? 'Fonte: Blender 3D' : 'Fonte: Concept IA';
-      selectView(currentView, false);
-    });
-    document.getElementById('btnPrev').addEventListener('click', () => { stopAuto(); selectView(currentView - 1, true); });
-    document.getElementById('btnNext').addEventListener('click', () => { stopAuto(); selectView(currentView + 1, true); });
-    document.getElementById('btnAuto').addEventListener('click', () => {
-      if (autoTimer) {
-        stopAuto();
-      } else {
-        document.getElementById('btnAuto').textContent = '⏸ Pausa';
-        autoTimer = setInterval(() => selectView(currentView + 1, true), 4200);
-      }
-    });
-    document.getElementById('btnJump3D').addEventListener('click', () => {
-      stopAuto();
-      teleportFpsTo(VIEWS[currentView].fps);
-      setMode('fps');
-    });
 
     // =========================================================================
-    // 3. PURE INLINE 3D ARCHITECTURAL ENGINE (FIRST-PERSON + DOLLHOUSE 3D)
+    // 3. SYNCHRONIZED SVG MINIMAP (ADAPTS AUTOMATICALLY FOR OPTION A & B!)
     // =========================================================================
-    // Real-world meter coordinates matching corrected Option A floor plan:
-    // X: 0..11.4m (West -> East), Z: -1.2..10.2m (North -> South), Y: 0..2.85m
-    const canvas = document.getElementById('canvas3D');
-    const ctx = canvas.getContext('2d');
-    const roomHud = document.getElementById('roomHud');
+    const miniMap = document.getElementById('miniMap');
+    let visionConeEl = null;
+    let liveDotEl = null;
 
-    const H = 2.8;   // Ceiling height (m)
-    const HD = 2.15; // Dollhouse cutaway wall height (m)
-    const fpsState = { x: 0.9, y: 1.62, z: 4.8, yaw: 0.12, pitch: -0.04 };
-    const dollState = { yaw: -0.62, pitch: 0.68, dist: 15.2, cx: 5.8, cz: 4.7 };
-
-    const quads = []; // { pts: [[x,y,z],...], color, stroke, category, doubleSided }
-
-    function addQuad(p0, p1, p2, p3, color, stroke = null, category = 'wall') {
-      quads.push({ pts: [p0, p1, p2, p3], color, stroke, category });
-    }
-
-    // Subdivided floor/horizontal plane for clean painter's Z-sorting
-    function addFloor(x1, z1, x2, z2, y, color, stroke, step = 1.6) {
-      const nx = Math.max(1, Math.round(Math.abs(x2 - x1) / step));
-      const nz = Math.max(1, Math.round(Math.abs(z2 - z1) / step));
-      const dx = (x2 - x1) / nx;
-      const dz = (z2 - z1) / nz;
-      for (let i = 0; i < nx; i++) {
-        for (let j = 0; j < nz; j++) {
-          const ax = x1 + i * dx, bx = ax + dx;
-          const az = z1 + j * dz, bz = az + dz;
-          addQuad([ax, y, az], [bx, y, az], [bx, y, bz], [ax, y, bz], color, stroke, 'floor');
-        }
-      }
-    }
-
-    // Subdivided vertical wall segment
-    function addWall(x1, z1, x2, z2, y1, y2, color, stroke = 'rgba(60,52,44,0.22)', step = 1.5, category = 'wall') {
-      const dist = Math.hypot(x2 - x1, z2 - z1);
-      const n = Math.max(1, Math.round(dist / step));
-      for (let i = 0; i < n; i++) {
-        const t0 = i / n, t1 = (i + 1) / n;
-        const ax = x1 + (x2 - x1) * t0, az = z1 + (z2 - z1) * t0;
-        const bx = x1 + (x2 - x1) * t1, bz = z1 + (z2 - z1) * t1;
-        addQuad([ax, y1, az], [bx, y1, bz], [bx, y2, bz], [ax, y2, az], color, stroke, category);
-      }
-    }
-
-    // Wall with doorway gap (tStart..tEnd in meters along wall)
-    function addWallWithDoor(x1, z1, x2, z2, dStart, dEnd, doorH, color, doorColor = null) {
-      const len = Math.hypot(x2 - x1, z2 - z1);
-      const ux = (x2 - x1) / len, uz = (z2 - z1) / len;
-      if (dStart > 0.02) addWall(x1, z1, x1 + ux * dStart, z1 + uz * dStart, 0, H, color);
-      if (dEnd < len - 0.02) addWall(x1 + ux * dEnd, z1 + uz * dEnd, x2, z2, 0, H, color);
-      // Lintel above door
-      addWall(x1 + ux * dStart, z1 + uz * dStart, x1 + ux * dEnd, z1 + uz * dEnd, doorH, H, color);
-      if (doorColor) {
-        addWall(x1 + ux * dStart, z1 + uz * dStart, x1 + ux * dEnd, z1 + uz * dEnd, 0, doorH, doorColor, 'rgba(80,70,60,0.45)', 1.5, 'glass');
-      }
-    }
-
-    // 3D Furniture Box
-    function addBox(x1, y1, z1, x2, y2, z2, topCol, sideCol, frontCol = sideCol) {
-      // Top
-      addQuad([x1, y2, z1], [x2, y2, z1], [x2, y2, z2], [x1, y2, z2], topCol, 'rgba(60,50,40,0.2)', 'furn');
-      // North (z1)
-      addQuad([x1, y1, z1], [x2, y1, z1], [x2, y2, z1], [x1, y2, z1], frontCol, 'rgba(60,50,40,0.18)', 'furn');
-      // South (z2)
-      addQuad([x2, y1, z2], [x1, y1, z2], [x1, y2, z2], [x2, y2, z2], frontCol, 'rgba(60,50,40,0.18)', 'furn');
-      // West (x1)
-      addQuad([x1, y1, z2], [x1, y1, z1], [x1, y2, z1], [x1, y2, z2], sideCol, 'rgba(60,50,40,0.18)', 'furn');
-      // East (x2)
-      addQuad([x2, y1, z1], [x2, y1, z2], [x2, y2, z2], [x2, y2, z1], sideCol, 'rgba(60,50,40,0.18)', 'furn');
-    }
-
-    function buildApartmentGeometry() {
-      quads.length = 0;
-      const OAK = '#c9a67c';
-      const OAK_LINE = 'rgba(120,86,52,0.18)';
-      const TILE = '#d7cfc2';
-      const TILE_LINE = 'rgba(110,100,88,0.18)';
-      const BALC = '#c5bfb5';
-      const WALL_A = '#ece6dc';
-      const WALL_B = '#e2dad0';
-      const GLASS = 'rgba(155, 205, 232, 0.35)';
-      const SMOKED = 'rgba(72, 62, 54, 0.38)';
-
-      // --- FLOORS ---
-      addFloor(2.6, 0.0, 7.6, 4.4, 0, OAK, OAK_LINE);  // Salone 9
-      addFloor(7.6, 0.0, 11.4, 4.4, 0, OAK, OAK_LINE); // Camera Suite 8
-      addFloor(0.0, 3.8, 2.6, 5.8, 0, OAK, OAK_LINE);  // Ingresso 1
-      addFloor(2.6, 4.4, 4.2, 5.8, 0, OAK, OAK_LINE);  // Open transition
-      addFloor(4.2, 4.4, 9.6, 5.8, 0, OAK, OAK_LINE);  // Corridoio 6
-      addFloor(9.6, 4.4, 11.4, 5.8, 0, OAK, OAK_LINE); // Cabina 7
-      addFloor(1.4, 5.8, 4.2, 9.2, 0, OAK, OAK_LINE);  // Cucina 2
-      addFloor(4.2, 5.8, 5.8, 9.2, 0, TILE, TILE_LINE); // Bagno 2
-      addFloor(5.8, 5.8, 7.6, 9.2, 0, TILE, TILE_LINE); // Bagno 1
-      addFloor(7.6, 5.8, 11.4, 9.2, 0, OAK, OAK_LINE); // Studio 5
-      // Balconi
-      addFloor(2.6, -1.2, 11.4, 0.0, -0.02, BALC, TILE_LINE);
-      addFloor(1.4, 9.2, 4.2, 10.2, -0.02, BALC, TILE_LINE);
-
-      // --- OUTER PERIMETER WALLS ---
-      // North wall (with big balcony sliding doors in Salone 9 & Suite 8)
-      addWallWithDoor(2.6, 0.0, 7.6, 0.0, 1.0, 4.0, 2.35, WALL_A, GLASS);
-      addWallWithDoor(7.6, 0.0, 11.4, 0.0, 0.9, 2.7, 2.35, WALL_A, GLASS);
-      // East outer wall (x = 11.4)
-      addWall(11.4, 0.0, 11.4, 9.2, 0, H, WALL_B);
-      // South outer wall (z = 9.2)
-      addWallWithDoor(1.4, 9.2, 4.2, 9.2, 1.0, 2.1, 2.3, WALL_A, GLASS); // Balcone Cucina
-      addWallWithDoor(4.2, 9.2, 5.8, 9.2, 0.4, 1.2, 2.2, WALL_A, GLASS); // Finestra B2
-      addWallWithDoor(5.8, 9.2, 7.6, 9.2, 0.45, 1.35, 2.2, WALL_A, GLASS); // Finestra B1
-      addWallWithDoor(7.6, 9.2, 11.4, 9.2, 1.2, 2.6, 2.25, WALL_A, GLASS); // Finestra Studio 5
-      // West outer stepped envelope
-      addWall(2.6, 0.0, 2.6, 3.8, 0, H, WALL_B); // West wall of Salone 9
-      addWall(0.0, 3.8, 2.6, 3.8, 0, H, WALL_A); // North wall of Ingresso 1
-      addWall(0.0, 3.8, 0.0, 5.8, 0, H, WALL_B); // Front entrance door wall
-      addWall(0.0, 5.8, 1.4, 5.8, 0, H, WALL_A); // Step from Ingresso to Cucina
-      addWall(1.4, 5.8, 1.4, 9.2, 0, H, WALL_B); // West wall of Cucina 2
-
-      // Balcony railings
-      addWall(2.6, -1.2, 11.4, -1.2, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 2.2, 'balc');
-      addWall(2.6, -1.2, 2.6, 0.0, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 1.5, 'balc');
-      addWall(11.4, -1.2, 11.4, 0.0, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 1.5, 'balc');
-      addWall(1.4, 10.2, 4.2, 10.2, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 1.5, 'balc');
-      addWall(1.4, 9.2, 1.4, 10.2, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 1.5, 'balc');
-      addWall(4.2, 9.2, 4.2, 10.2, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 1.5, 'balc');
-
-      // --- INTERNAL WALLS (OPTION A) ---
-      // Salone 9 | Camera Suite 8
-      addWall(7.6, 0.0, 7.6, 4.4, 0, H, WALL_B);
-      // Corridor North wall (z = 4.4, from x = 4.2 to 11.4)
-      addWall(4.2, 4.4, 7.6, 4.4, 0, H, WALL_A); // Behind Salone sofa
-      addWallWithDoor(7.6, 4.4, 9.6, 4.4, 0.3, 1.15, 2.15, WALL_A); // Door into Suite 8
-      addWallWithDoor(9.6, 4.4, 11.4, 4.4, 0.25, 1.55, 2.2, WALL_A, SMOKED); // Smoked glass door Suite 8 <-> Cabina 7
-      // Corridor West divider (porta filomuro antibagno at x = 4.2)
-      addWallWithDoor(4.2, 4.4, 4.2, 5.8, 0.25, 1.15, 2.15, WALL_B);
-      // Corridor East end (x = 9.6, separates Corridoio 6 from Cabina 7)
-      addWall(9.6, 4.4, 9.6, 5.8, 0, H, '#c8c0b4'); // Concealed greige cabinetry wall
-      // Corridor South wall (z = 5.8, doors to B2, B1, Studio 5)
-      addWallWithDoor(4.2, 5.8, 5.8, 5.8, 0.4, 1.15, 2.15, WALL_A); // Bagno 2 door
-      addWallWithDoor(5.8, 5.8, 7.6, 5.8, 0.5, 1.25, 2.15, WALL_A); // Bagno 1 door
-      addWallWithDoor(7.6, 5.8, 11.4, 5.8, 0.45, 1.3, 2.15, WALL_A); // Studio 5 door
-      // Vertical walls between Cucina 2 | B2 | B1 | Studio 5
-      addWall(4.2, 5.8, 4.2, 9.2, 0, H, WALL_B);
-      addWall(5.8, 5.8, 5.8, 9.2, 0, H, WALL_B);
-      addWall(7.6, 5.8, 7.6, 9.2, 0, H, WALL_B);
-
-      // --- FURNITURE (COHERENT WITH ALL 8 RENDERS) ---
-      // 1. Entrance bench & wood slats (Ingresso 1)
-      addBox(0.25, 0.25, 3.85, 1.65, 0.48, 4.25, '#c79f72', '#a88156');
-      // 2. Kitchen cabinetry run along West wall of Cucina 2
-      addBox(1.44, 0, 5.9, 2.08, 2.35, 8.8, '#cfc7bc', '#bfb6a8', '#c6beb2');
-      // 2b. Kitchen Island (vertical North-South, matching Render 02 & Render 03!)
-      addBox(2.75, 0, 5.75, 3.55, 0.92, 7.85, '#eee9e1', '#ded8ce', '#e5dfd6');
-      // 3 Bar stools on East side of Island
-      [6.1, 6.8, 7.5].forEach(sz => addBox(3.62, 0, sz - 0.18, 3.96, 0.66, sz + 0.18, '#d4cabd', '#a89c8d'));
-      // 3. Salone: TV Console on West wall
-      addBox(2.64, 0.22, 1.1, 3.12, 0.58, 3.1, '#c79f72', '#a88156');
-      addBox(2.64, 1.05, 1.4, 2.7, 1.82, 2.8, '#262626', '#1a1a1a'); // TV
-      // 3b. Salone: L-Sofa on East wall + Coffee table
-      addBox(6.45, 0, 0.75, 7.52, 0.72, 3.25, '#e2dbd0', '#cbc3b6');
-      addBox(5.55, 0, 2.35, 6.45, 0.44, 3.25, '#e2dbd0', '#cbc3b6'); // Chaise
-      addBox(5.2, 0, 1.25, 6.05, 0.36, 1.95, '#e5ddd2', '#ccc3b6'); // Travertine table
-      // 3c. Salone: Oak Dining table
-      addBox(4.0, 0.70, 2.95, 5.2, 0.76, 3.95, '#c9a173', '#a68055');
-      // 4. Bagno 2: Tall laundry cabinet + vanity + glass shower
-      addBox(5.15, 0, 6.0, 5.76, 2.2, 6.85, '#cfc7bc', '#bfb6a8'); // Laundry column
-      addBox(5.25, 0.45, 7.05, 5.76, 0.85, 7.75, '#c79f72', '#a88156'); // Vanity
-      addWall(4.25, 8.25, 5.75, 8.25, 0, 2.1, GLASS, 'rgba(120,100,80,0.4)', 1.5, 'glass'); // Shower glass
-      // 5. Bagno 1: Oak vanity + glass walk-in shower
-      addBox(5.84, 0.45, 6.2, 6.42, 0.85, 7.25, '#c79f72', '#a88156');
-      addWall(5.85, 8.1, 7.25, 8.1, 0, 2.1, GLASS, 'rgba(120,100,80,0.4)', 1.5, 'glass');
-      // 6. Camera Suite 8: King bed against East wall + nightstands
-      addBox(9.25, 0, 1.25, 11.35, 0.56, 3.15, '#e4ddd2', '#cfc7ba');
-      addBox(11.18, 0.56, 1.2, 11.36, 1.18, 3.2, '#d8d0c4', '#c5bdb0'); // Headboard
-      addBox(10.8, 0.25, 0.65, 11.35, 0.48, 1.15, '#c79f72', '#a88156');
-      addBox(10.8, 0.25, 3.25, 11.35, 0.48, 3.75, '#c79f72', '#a88156');
-      // 7. Cabina Armadio 7: Oak shelving
-      addBox(10.85, 0, 4.45, 11.36, 2.3, 5.76, '#b89066', '#9a754e');
-      addBox(9.65, 0, 5.3, 10.85, 2.3, 5.76, '#b89066', '#9a754e');
-      // 8. Studio 5: Bookcase & oak desk on West wall, Sofa-bed on East wall
-      addBox(7.64, 0, 6.4, 8.05, 2.4, 8.6, '#cfc7bc', '#b8ae9f'); // Bookcase
-      addBox(8.05, 0.70, 7.0, 9.25, 0.76, 8.1, '#c9a173', '#a68055'); // Desk
-      addBox(10.4, 0, 6.55, 11.35, 0.74, 8.55, '#e2dbd0', '#cbc3b6'); // Sofa bed
-    }
-
-    buildApartmentGeometry();
-
-    // Clip polygon against near plane z = zNear (Sutherland-Hodgman)
-    function clipNear(pts, zNear) {
-      const out = [];
-      for (let i = 0; i < pts.length; i++) {
-        const a = pts[i];
-        const b = pts[(i + 1) % pts.length];
-        const aIn = a[2] >= zNear;
-        const bIn = b[2] >= zNear;
-        if (aIn) out.push(a);
-        if (aIn !== bIn) {
-          const t = (zNear - a[2]) / (b[2] - a[2]);
-          out.push([
-            a[0] + (b[0] - a[0]) * t,
-            a[1] + (b[1] - a[1]) * t,
-            zNear
-          ]);
-        }
-      }
-      return out;
-    }
-
-    function detectRoomName(x, z) {
-      if (z < 0) return "Balcone Alto (Nord)";
-      if (z > 9.2) return "Balcone Cucina (Sud)";
-      if (z <= 4.4) return x < 7.6 ? "Salone · Open Space (9)" : "Camera Suite (8)";
-      if (z <= 5.8) {
-        if (x < 2.6) return "Ingresso (1)";
-        if (x < 4.2) return "Open Space · Transizione";
-        if (x < 9.6) return "Corridoio / Antibagno (6)";
-        return "Cabina Armadio (7)";
-      }
-      if (x < 4.2) return "Cucina & Isola (2)";
-      if (x < 5.8) return "Bagno 2 · Lavanderia (3)";
-      if (x < 7.6) return "Bagno 1 · Padronale (4)";
-      return "Studio / Stanza Ospiti (5)";
-    }
-
-    function meterToMap(mx, mz) {
-      // Map X: 0..11.4 -> SVG x: 16..335; Map Z: 0..9.2 -> SVG y: 34..268
+    function blenderToMap(bx, by) {
+      // Blender X: 0..11.25 -> SVG x: 18..336; Blender Y: 0..9.60 -> SVG y: 268..34 (inverted!)
       return {
-        x: 16 + (mx / 11.4) * (335 - 16),
-        y: 34 + (mz / 9.2) * (268 - 34)
+        x: 18 + (bx / 11.25) * (336 - 18),
+        y: 268 - (by / 9.60) * (268 - 34)
       };
     }
 
-    function render3D() {
-      if (currentMode === 'photo') return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width < 10 || rect.height < 10) return;
-      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(rect.height * dpr);
+    function buildMiniMap() {
+      const opt = OPTIONS[activeOpt];
+      document.getElementById('mapTitle').textContent = `Piantina Live · Opzione ${activeOpt}`;
+      document.getElementById('optSummaryTitle').textContent = opt.summaryTitle;
+      document.getElementById('optSummaryList').innerHTML = opt.summary.map(s => `<li>${s}</li>`).join('');
+
+      const isB = (activeOpt === 'B');
+      miniMap.innerHTML = `
+        <!-- Balconi -->
+        <rect x="86" y="10" width="250" height="24" rx="2" fill="var(--muted)" fill-opacity="0.1" stroke="var(--border)" stroke-dasharray="3 2"/>
+        <text x="211" y="22" class="map-sub">Balcone Alto (Nord)</text>
+        <rect x="57" y="268" width="77" height="24" rx="2" fill="var(--muted)" fill-opacity="0.1" stroke="var(--border)" stroke-dasharray="3 2"/>
+        <text x="96" y="280" class="map-sub">Balc. Sud</text>
+
+        <!-- Zone tints -->
+        <path d="M 86 34 L 228 34 L 228 148 L 134 148 L 134 268 L 57 268 L 57 180 L 18 180 L 18 135 L 86 135 Z" fill="#b88b58" fill-opacity="0.14"/>
+        <rect x="57" y="180" width="77" height="88" fill="#d99b52" fill-opacity="0.14"/>
+        <rect x="228" y="34" width="108" height="114" fill="${isB ? '#5a7ea8' : '#6c8c78'}" fill-opacity="0.17"/>
+        <rect x="274" y="148" width="62" height="32" fill="#6c8c78" fill-opacity="0.16"/>
+        <rect x="134" y="148" width="140" height="32" fill="var(--muted)" fill-opacity="0.09"/>
+        <rect x="134" y="180" width="44" height="88" fill="#5a8aa8" fill-opacity="0.15"/>
+        <rect x="178" y="180" width="50" height="88" fill="#5a8aa8" fill-opacity="0.22"/>
+        <rect x="228" y="180" width="108" height="88" fill="${isB ? '#6c8c78' : '#9a7aa0'}" fill-opacity="0.17"/>
+
+        <!-- Island -->
+        <rect x="95" y="182" width="20" height="52" rx="2" fill="var(--primary)" fill-opacity="0.3" stroke="var(--primary)" stroke-width="1.4"/>
+
+        <!-- Outer walls -->
+        <path d="M 86 34 L 336 34 L 336 268 L 57 268 L 57 180 L 18 180 L 18 135 L 86 135 Z" class="map-wall"/>
+        <!-- Internal walls -->
+        <line x1="228" y1="34" x2="228" y2="148" class="map-wall-thin"/>
+        <line x1="134" y1="148" x2="${isB ? 336 : 284}" y2="148" class="map-wall-thin"/>
+        ${isB ? '' : '<line x1="322" y1="148" x2="336" y2="148" class="map-wall-thin"/>'}
+        <line x1="134" y1="180" x2="336" y2="180" class="map-wall-thin"/>
+        <line x1="274" y1="148" x2="274" y2="180" class="map-wall-thin"/>
+        <line x1="134" y1="180" x2="134" y2="268" class="map-wall-thin"/>
+        <line x1="178" y1="180" x2="178" y2="268" class="map-wall-thin"/>
+        ${isB
+          ? '<line x1="228" y1="210" x2="228" y2="268" class="map-wall-thin"/><line x1="228" y1="180" x2="228" y2="208" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="3 2"/>'
+          : '<line x1="228" y1="180" x2="228" y2="268" class="map-wall-thin"/>'}
+        <line x1="134" y1="148" x2="134" y2="180" stroke="var(--primary)" stroke-width="2.4"/>
+
+        <!-- Room labels -->
+        <text x="156" y="70" class="map-lbl">Salone</text>
+        <text x="282" y="68" class="map-lbl">${isB ? 'Cinema/Studio' : 'Suite 8'}</text>
+        <text x="305" y="164" class="map-sub">Cab.7</text>
+        <text x="204" y="164" class="map-sub">Corridoio</text>
+        <text x="95" y="252" class="map-sub">Cucina</text>
+        <text x="156" y="248" class="map-sub">${isB ? 'Lav.' : 'B2'}</text>
+        <text x="203" y="248" class="map-sub">${isB ? 'En-S.' : 'B1'}</text>
+        <text x="282" y="248" class="map-lbl">${isB ? 'Camera 5' : 'Studio 5'}</text>
+
+        <path id="visionCone" d="" fill="var(--primary)" fill-opacity="0.26" stroke="var(--primary)" stroke-width="1.2"/>
+        <g id="mapPins"></g>
+        <circle id="liveDot" cx="0" cy="0" r="5" fill="var(--primary)" stroke="var(--bg)" stroke-width="2" class="hidden"/>
+      `;
+
+      visionConeEl = miniMap.querySelector('#visionCone');
+      liveDotEl = miniMap.querySelector('#liveDot');
+      const pinsG = miniMap.querySelector('#mapPins');
+
+      pinsG.innerHTML = opt.nodes.map((n, idx) => {
+        const p = blenderToMap(n.bx, n.by);
+        return `
+          <g class="cam-pin" data-idx="${idx}">
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9.5" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+            <text x="${p.x.toFixed(1)}" y="${(p.y + 0.5).toFixed(1)}" font-size="11" font-weight="700" fill="var(--fg)" text-anchor="middle" dominant-baseline="middle">${n.code}</text>
+          </g>
+        `;
+      }).join('');
+
+      pinsG.querySelectorAll('.cam-pin').forEach(g => {
+        g.addEventListener('click', () => goToNode(Number(g.dataset.idx)));
+      });
+
+      quickNav.innerHTML = opt.nodes.map((n, idx) => `
+        <button data-idx="${idx}" class="qnav-btn px-2.5 py-1 rounded-md border cursor-pointer transition-colors" style="border-color: var(--border); background: var(--bg);">
+          ${n.code} · ${n.short}
+        </button>
+      `).join('');
+      quickNav.querySelectorAll('.qnav-btn').forEach(b => {
+        b.addEventListener('click', () => goToNode(Number(b.dataset.idx)));
+      });
+    }
+
+    function updateMinimapCone() {
+      if (!visionConeEl) return;
+      if (activeMode === 'doll') {
+        visionConeEl.setAttribute('d', '');
+        liveDotEl.classList.add('hidden');
+        return;
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const W = rect.width, HH = rect.height;
+      const bx = (activeMode === 'pano') ? OPTIONS[activeOpt].nodes[activeNodeIdx].bx : fpsPos.x;
+      const by = (activeMode === 'pano') ? OPTIONS[activeOpt].nodes[activeNodeIdx].by : -fpsPos.z;
+      const mp = blenderToMap(bx, by);
+      // look.yaw: 0 = North (SVG -90°), +PI/2 = East (SVG 0°), PI = South (SVG +90°)
+      const svgRad = look.yaw - Math.PI / 2;
+      const spread = (34 * Math.PI) / 180;
+      const len = 46;
+      const x1 = mp.x + Math.cos(svgRad - spread) * len;
+      const y1 = mp.y + Math.sin(svgRad - spread) * len;
+      const x2 = mp.x + Math.cos(svgRad + spread) * len;
+      const y2 = mp.y + Math.sin(svgRad + spread) * len;
+      visionConeEl.setAttribute('d', `M ${mp.x.toFixed(1)} ${mp.y.toFixed(1)} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${len} ${len} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`);
 
-      // Theme-aware sky & backdrop
-      const styles = getComputedStyle(document.documentElement);
-      const bgCol = styles.getPropertyValue('--background').trim() || '#1a1a1a';
-      const fgCol = styles.getPropertyValue('--foreground').trim() || '#eee';
-
-      // Sky gradient in FPS, clean backdrop in Dollhouse
-      if (currentMode === 'fps') {
-        const g = ctx.createLinearGradient(0, 0, 0, HH);
-        g.addColorStop(0, '#c8d9e8');
-        g.addColorStop(0.5, '#e8e2d8');
-        g.addColorStop(1, '#c4b8a8');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, HH);
+      if (activeMode === 'fps') {
+        liveDotEl.setAttribute('cx', mp.x.toFixed(1));
+        liveDotEl.setAttribute('cy', mp.y.toFixed(1));
+        liveDotEl.classList.remove('hidden');
       } else {
-        ctx.fillStyle = bgCol;
-        ctx.fillRect(0, 0, W, HH);
+        liveDotEl.classList.add('hidden');
       }
 
-      // Camera matrix
-      let camX, camY, camZ, cosY, sinY, cosP, sinP, fov;
-      if (currentMode === 'fps') {
-        camX = fpsState.x; camY = fpsState.y; camZ = fpsState.z;
-        // yaw=0 looks +X (East), yaw=-PI/2 looks -Z (North), yaw=+PI/2 looks +Z (South)
-        const fx = Math.cos(fpsState.yaw) * Math.cos(fpsState.pitch);
-        const fy = Math.sin(fpsState.pitch);
-        const fz = Math.sin(fpsState.yaw) * Math.cos(fpsState.pitch);
-        // Right vector = cross(up(0,1,0), forward) -> (-fz, 0, fx) normalized
-        const rLen = Math.hypot(fx, fz) || 1;
-        const rx = -fz / rLen, rz = fx / rLen;
-        // True up = cross(forward, right)
-        const ux = -fy * rz, uy = rLen, uz = fy * rx;
-        fov = W * 0.72;
+      miniMap.querySelectorAll('.cam-pin').forEach(g => {
+        const active = Number(g.dataset.idx) === activeNodeIdx && activeMode === 'pano';
+        g.querySelector('circle').setAttribute('fill', active ? 'var(--primary)' : 'var(--card)');
+        g.querySelector('text').setAttribute('fill', active ? 'var(--primary-fg)' : 'var(--fg)');
+      });
+      quickNav.querySelectorAll('.qnav-btn').forEach(b => {
+        const active = Number(b.dataset.idx) === activeNodeIdx;
+        b.style.background = active ? 'var(--primary)' : 'var(--bg)';
+        b.style.color = active ? 'var(--primary-fg)' : 'var(--fg)';
+        b.style.borderColor = active ? 'var(--primary)' : 'var(--border)';
+      });
+    }
 
-        const drawList = [];
-        for (const q of quads) {
-          const camPts = q.pts.map(p => {
-            const dx = p[0] - camX, dy = p[1] - camY, dz = p[2] - camZ;
-            return [
-              dx * rx + dz * rz,
-              dx * ux + dy * uy + dz * uz,
-              dx * fx + dy * fy + dz * fz
-            ];
-          });
-          const clipped = clipNear(camPts, 0.16);
-          if (clipped.length < 3) continue;
-          let avgZ = 0;
-          for (const cp of clipped) avgZ += cp[2];
-          avgZ /= clipped.length;
-          // Small bias so floor draws beneath furniture & glass draws last
-          const bias = q.category === 'floor' ? 0.55 : (q.category === 'glass' ? -0.05 : 0);
-          drawList.push({ clipped, avgZ: avgZ + bias, q });
+    // =========================================================================
+    // 4. 360° PANORAMA NAVIGATION & 3D PROJECTED HOTSPOTS
+    // =========================================================================
+    let activeHotspots = []; // { el, vec3 }
+
+    function loadPanoramaTexture(url) {
+      if (texCache.has(url)) return Promise.resolve(texCache.get(url));
+      return new Promise((resolve, reject) => {
+        texLoader.load(url, tex => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.minFilter = THREE.LinearFilter;
+          texCache.set(url, tex);
+          resolve(tex);
+        }, undefined, reject);
+      });
+    }
+
+    function buildHotspotsForNode(nodeIdx) {
+      hotspotLayer.innerHTML = '';
+      activeHotspots = [];
+      if (activeMode !== 'pano') return;
+
+      const opt = OPTIONS[activeOpt];
+      const cur = opt.nodes[nodeIdx];
+      cur.links.forEach(lk => {
+        const tgt = opt.nodes[lk.to];
+        // Exact 3D direction vector from cur to tgt in Three.js world space!
+        const dx = tgt.bx - cur.bx;
+        const dz = -(tgt.by - cur.by);
+        const len = Math.hypot(dx, dz) || 1;
+        // Slight downward tilt (-0.28) so hotspots float comfortably near doorways/floor
+        const dir = new THREE.Vector3(dx / len, -0.22, dz / len).normalize().multiplyScalar(20);
+
+        const btn = document.createElement('button');
+        btn.className = 'hs-pin flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-white shadow-lg backdrop-blur-sm';
+        btn.style.background = 'rgba(20, 18, 16, 0.78)';
+        btn.style.border = '1.5px solid rgba(255, 255, 255, 0.85)';
+        btn.innerHTML = `<span class="hs-ring w-2.5 h-2.5 rounded-full bg-white inline-block shrink-0"></span><span>${lk.label}</span>`;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToNode(lk.to, true);
+        });
+        hotspotLayer.appendChild(btn);
+        activeHotspots.push({ el: btn, vec3: dir });
+      });
+    }
+
+    function updateHotspotPositions() {
+      if (activeMode !== 'pano' || activeHotspots.length === 0) return;
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      const camDir = new THREE.Vector3();
+      panoCam.getWorldDirection(camDir);
+
+      for (const hs of activeHotspots) {
+        const dot = camDir.dot(hs.vec3.clone().normalize());
+        if (dot <= 0.08) {
+          hs.el.style.display = 'none';
+          continue;
         }
-        drawList.sort((a, b) => b.avgZ - a.avgZ);
-
-        for (const item of drawList) {
-          ctx.beginPath();
-          item.clipped.forEach((p, idx) => {
-            const sx = W / 2 + (p[0] / p[2]) * fov;
-            const sy = HH / 2 - (p[1] / p[2]) * fov;
-            if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-          });
-          ctx.closePath();
-          ctx.fillStyle = item.q.color;
-          ctx.fill();
-          if (item.q.stroke) {
-            ctx.strokeStyle = item.q.stroke;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
+        const p = hs.vec3.clone().project(panoCam);
+        const sx = (p.x * 0.5 + 0.5) * w;
+        const sy = (-p.y * 0.5 + 0.5) * h;
+        if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) {
+          hs.el.style.display = 'none';
+        } else {
+          hs.el.style.display = 'flex';
+          hs.el.style.left = `${sx.toFixed(1)}px`;
+          hs.el.style.top = `${sy.toFixed(1)}px`;
         }
-
-        // Update HUD & Live Minimap cone
-        roomHud.textContent = detectRoomName(fpsState.x, fpsState.z);
-        const mp = meterToMap(fpsState.x, fpsState.z);
-        liveDot.setAttribute('cx', mp.x.toFixed(1));
-        liveDot.setAttribute('cy', mp.y.toFixed(1));
-        liveDot.classList.remove('hidden');
-        setCone(mp.x, mp.y, (fpsState.yaw * 180) / Math.PI);
-      } else {
-        // DOLLHOUSE ORBIT 3D
-        const dist = dollState.dist;
-        camX = dollState.cx + Math.cos(dollState.yaw) * Math.cos(dollState.pitch) * dist;
-        camY = 1.0 + Math.sin(dollState.pitch) * dist;
-        camZ = dollState.cz + Math.sin(dollState.yaw) * Math.cos(dollState.pitch) * dist;
-
-        let fx = dollState.cx - camX, fy = 0.8 - camY, fz = dollState.cz - camZ;
-        const fl = Math.hypot(fx, fy, fz);
-        fx /= fl; fy /= fl; fz /= fl;
-        const rLen = Math.hypot(fx, fz) || 1;
-        const rx = -fz / rLen, rz = fx / rLen;
-        const ux = -fy * rz, uy = rLen, uz = fy * rx;
-        fov = W * 0.92;
-
-        const drawList = [];
-        for (const q of quads) {
-          const camPts = q.pts.map(p => {
-            const py = (q.category === 'wall' || q.category === 'glass') ? Math.min(p[1], HD) : p[1];
-            const dx = p[0] - camX, dy = py - camY, dz = p[2] - camZ;
-            return [
-              dx * rx + dz * rz,
-              dx * ux + dy * uy + dz * uz,
-              dx * fx + dy * fy + dz * fz
-            ];
-          });
-          const clipped = clipNear(camPts, 0.5);
-          if (clipped.length < 3) continue;
-          let avgZ = 0;
-          for (const cp of clipped) avgZ += cp[2];
-          avgZ /= clipped.length;
-          const bias = q.category === 'floor' ? 1.2 : 0;
-          drawList.push({ clipped, avgZ: avgZ + bias, q });
-        }
-        drawList.sort((a, b) => b.avgZ - a.avgZ);
-
-        for (const item of drawList) {
-          ctx.beginPath();
-          item.clipped.forEach((p, idx) => {
-            const sx = W / 2 + (p[0] / p[2]) * fov;
-            const sy = HH / 2 - (p[1] / p[2]) * fov;
-            if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-          });
-          ctx.closePath();
-          ctx.fillStyle = item.q.color;
-          ctx.fill();
-          if (item.q.stroke) {
-            ctx.strokeStyle = item.q.stroke;
-            ctx.lineWidth = 0.9;
-            ctx.stroke();
-          }
-        }
-        roomHud.textContent = "Plastico 3D · Trascina per ruotare · Rotella per zoom";
-        liveDot.classList.add('hidden');
-        visionCone.setAttribute('d', '');
       }
     }
 
-    function teleportFpsTo(pos) {
-      fpsState.x = pos.x;
-      fpsState.z = pos.z;
-      fpsState.yaw = pos.yaw;
-      fpsState.pitch = -0.04;
-      render3D();
+    async function goToNode(idx, smoothTransition = false) {
+      const opt = OPTIONS[activeOpt];
+      activeNodeIdx = idx;
+      const node = opt.nodes[idx];
+
+      // Sync FPS coordinates
+      fpsPos.x = node.bx;
+      fpsPos.y = node.bz;
+      fpsPos.z = -node.by;
+
+      hudTitle.textContent = node.title;
+      roomDesc.textContent = node.desc;
+
+      if (activeMode === 'pano') {
+        const url = `${opt.panoDir}/${node.id}.jpg`;
+        if (smoothTransition) {
+          // Subtle Matterport-style dolly zoom + fade
+          fadeOverlay.style.opacity = '0.88';
+          await new Promise(r => setTimeout(r, 170));
+        } else {
+          setLoading(true, `Caricamento 360°: ${node.short}...`);
+        }
+
+        try {
+          const tex = await loadPanoramaTexture(url);
+          panoMat.map = tex;
+          panoMat.needsUpdate = true;
+          if (!smoothTransition) {
+            look.yaw = (node.initYaw * Math.PI) / 180;
+            look.pitch = -0.04;
+          }
+          buildHotspotsForNode(idx);
+        } catch (err) {
+          console.error("Errore caricamento 360°:", err);
+        } finally {
+          setLoading(false);
+          fadeOverlay.style.opacity = '0';
+        }
+        // Preload adjacent rooms silently for instant transitions!
+        node.links.forEach(lk => {
+          const nextNode = opt.nodes[lk.to];
+          loadPanoramaTexture(`${opt.panoDir}/${nextNode.id}.jpg`).catch(() => {});
+        });
+      } else if (activeMode === 'fps') {
+        look.yaw = (node.initYaw * Math.PI) / 180;
+        look.pitch = -0.04;
+      }
+
+      updateMinimapCone();
     }
 
-    // Mode Switching
-    const photoStage = document.getElementById('photoStage');
-    const stage3D = document.getElementById('stage3D');
-    const fpsControls = document.getElementById('fpsControls');
-    const hint3D = document.getElementById('hint3D');
+    // =========================================================================
+    // 5. REAL BLENDER .GLB MODEL LOADER & CEILING CUTAWAY TOGGLE
+    // =========================================================================
+    function applyCeilingVisibility() {
+      if (!activeGlbRoot) return;
+      const hide = (activeMode === 'doll') && hideCeilings;
+      activeGlbRoot.traverse(obj => {
+        if (obj.isMesh && (obj.name.startsWith('Soffitto_') || obj.name.startsWith('Controsoff_') || obj.name.startsWith('Veletta_'))) {
+          obj.visible = !hide;
+        }
+      });
+      btnToggleCeil.textContent = hideCeilings ? 'Soffitti: Nascosti' : 'Soffitti: Visibili';
+    }
+
+    async function ensureGlbLoaded() {
+      const opt = OPTIONS[activeOpt];
+      if (activeGlbRoot) {
+        glbScene.remove(activeGlbRoot);
+        activeGlbRoot = null;
+      }
+      if (glbCache.has(opt.glb)) {
+        activeGlbRoot = glbCache.get(opt.glb);
+        glbScene.add(activeGlbRoot);
+        applyCeilingVisibility();
+        return;
+      }
+      setLoading(true, `Caricamento modello 3D Blender (${opt.name})...`);
+      return new Promise((resolve, reject) => {
+        gltfLoader.load(opt.glb, gltf => {
+          const root = gltf.scene;
+          glbCache.set(opt.glb, root);
+          activeGlbRoot = root;
+          glbScene.add(root);
+          applyCeilingVisibility();
+          setLoading(false);
+          resolve();
+        }, undefined, err => {
+          console.error("Errore GLB:", err);
+          setLoading(false);
+          reject(err);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. MODE & OPTION SWITCHING
+    // =========================================================================
+    const btnOptA = document.getElementById('btnOptA');
+    const btnOptB = document.getElementById('btnOptB');
     const modeBtns = {
-      photo: document.getElementById('modePhoto'),
-      fps: document.getElementById('mode3DFps'),
-      doll: document.getElementById('mode3DDoll')
+      pano: document.getElementById('modePano'),
+      fps: document.getElementById('modeGlbFps'),
+      doll: document.getElementById('modeGlbDoll')
     };
 
-    function setMode(mode) {
-      currentMode = mode;
-      stopAuto();
-      Object.entries(modeBtns).forEach(([k, btn]) => {
-        const active = k === mode;
-        btn.className = active
-          ? 'px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
-          : 'px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer';
+    function styleButtons() {
+      [ ['A', btnOptA], ['B', btnOptB] ].forEach(([k, b]) => {
+        const on = (activeOpt === k);
+        b.style.background = on ? 'var(--primary)' : 'transparent';
+        b.style.color = on ? 'var(--primary-fg)' : 'var(--fg)';
       });
-      if (mode === 'photo') {
-        photoStage.classList.remove('hidden');
-        stage3D.classList.add('hidden');
-        updateMapHighlights();
+      Object.entries(modeBtns).forEach(([k, b]) => {
+        const on = (activeMode === k);
+        b.style.background = on ? 'var(--primary)' : 'var(--card)';
+        b.style.color = on ? 'var(--primary-fg)' : 'var(--fg)';
+        b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+      });
+    }
+
+    async function setMode(mode) {
+      activeMode = mode;
+      styleButtons();
+      orbit.enabled = (mode === 'doll');
+      fpsPad.classList.toggle('hidden', mode !== 'fps');
+      btnToggleCeil.classList.toggle('hidden', mode !== 'doll');
+
+      if (mode === 'pano') {
+        hudBadge.textContent = '360° CYCLES';
+        hudHint.textContent = 'Trascina per ruotare 360° · Rotella zoom · Clicca i cerchi per spostarti';
+        await goToNode(activeNodeIdx, false);
       } else {
-        photoStage.classList.add('hidden');
-        stage3D.classList.remove('hidden');
+        hotspotLayer.innerHTML = '';
+        activeHotspots = [];
+        await ensureGlbLoaded();
         if (mode === 'fps') {
-          fpsControls.classList.remove('hidden');
-          hint3D.innerHTML = '<strong class="text-[var(--foreground)]">Prima Persona:</strong> usa <kbd class="px-1 py-0.5 rounded border border-[var(--border)]">W A S D</kbd> o frecce per camminare · <strong>Trascina</strong> per guardarti intorno';
+          hudBadge.textContent = '3D LIBERO';
+          hudHint.textContent = 'W A S D / frecce per camminare nel modello 3D · Trascina per guardarti intorno';
+          applyCeilingVisibility();
         } else {
-          fpsControls.classList.add('hidden');
-          hint3D.innerHTML = '<strong class="text-[var(--foreground)]">Plastico 3D Dollhouse:</strong> <strong>Trascina</strong> per ruotare a 360° · <strong>Rotella</strong> per avvicinare';
+          hudBadge.textContent = 'PLASTICO 3D';
+          hudHint.textContent = 'Trascina per ruotare 360° · Scroll/Pinch zoom · Tasto destro sposta';
+          glbCam.position.set(1.2, 12.8, 5.5);
+          orbit.target.set(5.8, 0.6, -4.8);
+          orbit.update();
+          applyCeilingVisibility();
         }
-        requestAnimationFrame(render3D);
+      }
+      updateMinimapCone();
+    }
+
+    async function setOption(optKey) {
+      if (activeOpt === optKey) return;
+      activeOpt = optKey;
+      styleButtons();
+      buildMiniMap();
+      if (activeMode === 'pano') {
+        await goToNode(activeNodeIdx, false);
+      } else {
+        await ensureGlbLoaded();
+        await goToNode(activeNodeIdx, false);
       }
     }
 
-    modeBtns.photo.addEventListener('click', () => setMode('photo'));
+    btnOptA.addEventListener('click', () => setOption('A'));
+    btnOptB.addEventListener('click', () => setOption('B'));
+    modeBtns.pano.addEventListener('click', () => setMode('pano'));
     modeBtns.fps.addEventListener('click', () => setMode('fps'));
     modeBtns.doll.addEventListener('click', () => setMode('doll'));
-    document.getElementById('btnReset3D').addEventListener('click', () => {
-      if (currentMode === 'fps') teleportFpsTo(VIEWS[currentView].fps);
-      else { dollState.yaw = -0.62; dollState.pitch = 0.68; dollState.dist = 15.2; render3D(); }
+    btnToggleCeil.addEventListener('click', () => {
+      hideCeilings = !hideCeilings;
+      applyCeilingVisibility();
     });
-    document.getElementById('btnMatchPhoto').addEventListener('click', () => {
-      // Find nearest photo viewpoint to current FPS position
-      let best = 0, bestD = 1e9;
-      VIEWS.forEach((v, i) => {
-        const d = Math.hypot(v.fps.x - fpsState.x, v.fps.z - fpsState.z);
-        if (d < bestD) { bestD = d; best = i; }
-      });
-      selectView(best, false);
-      setMode('photo');
+    document.getElementById('btnResetCam').addEventListener('click', () => {
+      if (activeMode === 'doll') {
+        glbCam.position.set(1.2, 12.8, 5.5);
+        orbit.target.set(5.8, 0.6, -4.8);
+        orbit.update();
+      } else {
+        const n = OPTIONS[activeOpt].nodes[activeNodeIdx];
+        look.yaw = (n.initYaw * Math.PI) / 180;
+        look.pitch = -0.04;
+        look.fov = 72;
+        panoCam.fov = 72;
+        panoCam.updateProjectionMatrix();
+        fpsPos.x = n.bx; fpsPos.y = n.bz; fpsPos.z = -n.by;
+        updateMinimapCone();
+      }
     });
 
-    // Pointer Drag & Zoom for 3D Canvas
+    // =========================================================================
+    // 7. POINTER DRAG (360° PANO + GLB FPS) & KEYBOARD MOVEMENT
+    // =========================================================================
     let dragging = false, lastX = 0, lastY = 0;
     canvas.addEventListener('pointerdown', e => {
-      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      if (activeMode === 'doll') return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const dx = e.clientX - lastX, dy = e.clientY - lastY;
-      lastX = e.clientX; lastY = e.clientY;
-      if (currentMode === 'fps') {
-        fpsState.yaw -= dx * 0.0055;
-        fpsState.pitch = Math.max(-0.55, Math.min(0.45, fpsState.pitch - dy * 0.004));
-      } else {
-        dollState.yaw += dx * 0.008;
-        dollState.pitch = Math.max(0.22, Math.min(1.38, dollState.pitch + dy * 0.007));
-      }
-      render3D();
+      if (!dragging || activeMode === 'doll') return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      look.yaw -= dx * 0.0042;
+      look.pitch = Math.max(-1.25, Math.min(1.25, look.pitch + dy * 0.0038));
+      updateMinimapCone();
     });
     canvas.addEventListener('pointerup', () => { dragging = false; });
+
     canvas.addEventListener('wheel', e => {
-      if (currentMode !== 'doll') return;
+      if (activeMode !== 'pano') return;
       e.preventDefault();
-      dollState.dist = Math.max(7.5, Math.min(24, dollState.dist + e.deltaY * 0.01));
-      render3D();
+      look.fov = Math.max(42, Math.min(96, look.fov + e.deltaY * 0.04));
+      panoCam.fov = look.fov;
+      panoCam.updateProjectionMatrix();
     }, { passive: false });
 
-    // Keyboard & On-screen Movement
     const keys = {};
-    function stepFps(fwd, strafe) {
-      const speed = 0.16;
-      const nx = fpsState.x + (Math.cos(fpsState.yaw) * fwd - Math.sin(fpsState.yaw) * strafe) * speed;
-      const nz = fpsState.z + (Math.sin(fpsState.yaw) * fwd + Math.cos(fpsState.yaw) * strafe) * speed;
-      fpsState.x = Math.max(0.25, Math.min(11.15, nx));
-      fpsState.z = Math.max(-0.9, Math.min(9.9, nz));
-      render3D();
-    }
-
     window.addEventListener('keydown', e => {
-      if (currentMode === 'photo') {
-        if (e.key === 'ArrowRight') { stopAuto(); selectView(currentView + 1, true); }
-        if (e.key === 'ArrowLeft') { stopAuto(); selectView(currentView - 1, true); }
-        return;
-      }
-      if (currentMode === 'fps') {
-        const k = e.key.toLowerCase();
-        if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) {
-          e.preventDefault();
-          keys[k] = true;
-        }
+      if (activeMode !== 'fps') return;
+      const k = e.key.toLowerCase();
+      if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) {
+        e.preventDefault();
+        keys[k] = true;
       }
     });
     window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
-    // Hold buttons on-screen D-pad
-    let padHold = null;
-    fpsControls.querySelectorAll('button').forEach(btn => {
-      const moveType = btn.dataset.move;
-      const tick = () => {
-        if (moveType === 'fwd') stepFps(1, 0);
-        if (moveType === 'back') stepFps(-1, 0);
-        if (moveType === 'left') { fpsState.yaw -= 0.07; render3D(); }
-        if (moveType === 'right') { fpsState.yaw += 0.07; render3D(); }
+    let padInt = null;
+    function stepFps(fwd, strafe) {
+      const sp = 0.095;
+      // Forward direction for yaw: (sin(yaw), 0, -cos(yaw))
+      // Right direction for yaw:   (cos(yaw), 0, sin(yaw))
+      fpsPos.x = Math.max(0.25, Math.min(11.0, fpsPos.x + (Math.sin(look.yaw) * fwd + Math.cos(look.yaw) * strafe) * sp));
+      fpsPos.z = Math.max(-10.5, Math.min(0.9, fpsPos.z + (-Math.cos(look.yaw) * fwd + Math.sin(look.yaw) * strafe) * sp));
+      updateMinimapCone();
+    }
+    fpsPad.querySelectorAll('button').forEach(btn => {
+      const mv = btn.dataset.mv;
+      const run = () => {
+        if (mv === 'fwd') stepFps(1, 0);
+        if (mv === 'back') stepFps(-1, 0);
+        if (mv === 'left') { look.yaw -= 0.06; updateMinimapCone(); }
+        if (mv === 'right') { look.yaw += 0.06; updateMinimapCone(); }
       };
-      btn.addEventListener('pointerdown', () => { tick(); padHold = setInterval(tick, 50); });
-      btn.addEventListener('pointerup', () => clearInterval(padHold));
-      btn.addEventListener('pointerleave', () => clearInterval(padHold));
+      btn.addEventListener('pointerdown', () => { run(); padInt = setInterval(run, 40); });
+      btn.addEventListener('pointerup', () => clearInterval(padInt));
+      btn.addEventListener('pointerleave', () => clearInterval(padInt));
     });
 
-    function animLoop() {
-      if (currentMode === 'fps') {
-        let moved = false;
-        if (keys['w'] || keys['arrowup']) { stepFps(1, 0); moved = true; }
-        if (keys['s'] || keys['arrowdown']) { stepFps(-1, 0); moved = true; }
-        if (keys['a']) { stepFps(0, -1); moved = true; }
-        if (keys['d']) { stepFps(0, 1); moved = true; }
-        if (keys['arrowleft']) { fpsState.yaw -= 0.045; moved = true; }
-        if (keys['arrowright']) { fpsState.yaw += 0.045; moved = true; }
-        if (moved) render3D();
+    // =========================================================================
+    // 8. MAIN RENDER LOOP & RESIZE
+    // =========================================================================
+    function resize() {
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      if (w < 10 || h < 10) return;
+      renderer.setSize(w, h, false);
+      panoCam.aspect = w / h;
+      panoCam.updateProjectionMatrix();
+      glbCam.aspect = w / h;
+      glbCam.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+
+    const eulerYXZ = new THREE.Euler(0, 0, 0, 'YXZ');
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (activeMode === 'pano') {
+        eulerYXZ.set(look.pitch, -look.yaw, 0, 'YXZ');
+        panoCam.quaternion.setFromEuler(eulerYXZ);
+        renderer.render(panoScene, panoCam);
+        updateHotspotPositions();
+      } else if (activeMode === 'fps') {
+        if (keys['w'] || keys['arrowup']) stepFps(1, 0);
+        if (keys['s'] || keys['arrowdown']) stepFps(-1, 0);
+        if (keys['a']) stepFps(0, -1);
+        if (keys['d']) stepFps(0, 1);
+        if (keys['arrowleft']) { look.yaw -= 0.038; updateMinimapCone(); }
+        if (keys['arrowright']) { look.yaw += 0.038; updateMinimapCone(); }
+        glbCam.position.set(fpsPos.x, fpsPos.y, fpsPos.z);
+        eulerYXZ.set(look.pitch, -look.yaw, 0, 'YXZ');
+        glbCam.quaternion.setFromEuler(eulerYXZ);
+        renderer.render(glbScene, glbCam);
+      } else {
+        orbit.update();
+        renderer.render(glbScene, glbCam);
       }
-      requestAnimationFrame(animLoop);
     }
 
-    window.addEventListener('resize', render3D);
-    window.addEventListener('themechange', render3D);
-
-    // Init
-    buildMapPinsAndLists();
-    selectView(0, true);
-    requestAnimationFrame(animLoop);
+    // Boot
+    resize();
+    styleButtons();
+    buildMiniMap();
+    setMode('pano');
+    animate();
   </script>
 </body>
 </html>
