@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tour Super 3D — Casa di Nonna (Opzione A & Opzione B)</title>
+  <title>Tour Super 3D — Casa di Nonna (Opzioni A · B · C · D)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -74,17 +74,23 @@
     <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border);">
       <div>
         <h1 class="text-base sm:text-lg font-bold tracking-tight">Tour Super 3D · Casa di Nonna (~100 m²)</h1>
-        <p class="text-xs" style="color: var(--muted);">Render 360° Cycles navigabili + Modello 3D Blender (.glb) in WebGL · Confronta Opzione A e B</p>
+        <p class="text-xs" style="color: var(--muted);">Render 360° Cycles navigabili + Modelli 3D Blender (.glb) in WebGL · Confronta 4 Progetti (A · B · C · D)</p>
       </div>
 
-      <!-- Option A vs Option B Switcher -->
+      <!-- Option A / B / C / D Switcher -->
       <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-lg p-0.5 panel" role="group" aria-label="Scelta progetto">
-          <button id="btnOptA" class="px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
-            Opzione A · Suite Nord + Studio
+        <div class="flex flex-wrap rounded-lg p-0.5 panel gap-0.5" role="group" aria-label="Scelta progetto">
+          <button id="btnOptA" class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
+            A · Suite Nord
           </button>
-          <button id="btnOptB" class="px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
-            Opzione B · En-Suite Sud + Cinema
+          <button id="btnOptB" class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
+            B · En-Suite + Cinema
+          </button>
+          <button id="btnOptC" class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
+            C · Mega-Loft 58m²
+          </button>
+          <button id="btnOptD" class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
+            D · Boutique SPA &amp; Gym
           </button>
         </div>
       </div>
@@ -386,6 +392,204 @@
             ]
           }
         ]
+      },
+
+      C: {
+        name: "Opzione C · Mega-Loft 58m²",
+        glb: "models/casa_opzione_c.glb",
+        panoDir: "pano_c",
+        summaryTitle: "Opzione C — Mega-Loft Unico ~58 m² (1+2+9+8 tutti aperti!) + Suite En-Suite",
+        summary: [
+          "Demolisci il tramezzo tra Salone (9) e Stanza (8): nasce un unico immenso open space da ~58 m² lungo 8,85 metri sul Balcone Alto, con solo un pilastro/trave LED di design (realistico per la struttura 1978!).",
+          "Tutta la fascia Nord + Cucina: Isola in quarzo + Maxi Salone con divano isola + Tavolo da 8 posti + Cocktail Bar/Cantinetta + Studio aperto!",
+          "Fascia Sud-Est privata e silenziosa: Camera Padronale (5) con Bagno Privato En-Suite (4) in vetro fumé.",
+          "Bagno Ospiti + Lavanderia (3) e Cabina Armadio (7) accessibili dal corridoio/antibagno a norma."
+        ],
+        nodes: [
+          {
+            id: "p01_ingresso", code: "1", short: "Ingresso",
+            title: "1 · Ingresso nel Mega-Loft (~58 m²)",
+            bx: 1.85, by: 4.45, bz: 1.52, initYaw: 65,
+            desc: "Appena varchi la porta percepisci subito la profondità pazzesca del Mega-Loft continuo: cucina con isola a destra, salone e zona pranzo/bar a sinistra lungo 8,85 metri di balcone!",
+            links: [
+              { to: 1, label: "Cucina & Isola" },
+              { to: 2, label: "Maxi Salone" },
+              { to: 3, label: "Corridoio Notte" }
+            ]
+          },
+          {
+            id: "p02_cucina", code: "2", short: "Cucina & Isola",
+            title: "2 · Cucina & Isola nel Mega-Loft",
+            bx: 2.90, by: 2.15, bz: 1.52, initYaw: 12,
+            desc: "Cucina operativa con scarichi invariati e isola in quarzo venato affacciata senza ostacoli su tutto il Mega-Loft fino al balcone Nord.",
+            links: [
+              { to: 0, label: "Ingresso" },
+              { to: 2, label: "Maxi Salone" },
+              { to: 3, label: "Corridoio Notte" }
+            ]
+          },
+          {
+            id: "p03_salone_loft", code: "3", short: "Maxi Salone",
+            title: "3 · Maxi Salone — Vista Aperta di 8,85 Metri!",
+            bx: 4.85, by: 7.25, bz: 1.52, initYaw: 92,
+            desc: "Guarda verso Est: il muro non c'è più! Dal grande divano a L e parete TV 75\" lo sguardo scorre libero fino al tavolo da 8 posti, al cocktail bar e alla seconda grande vetrata del balcone.",
+            links: [
+              { to: 6, label: "Tavolo 8p & Bar →" },
+              { to: 1, label: "Cucina & Isola" },
+              { to: 0, label: "Ingresso" }
+            ]
+          },
+          {
+            id: "p04_corridoio", code: "4", short: "Corridoio",
+            title: "4 · Corridoio Privato Zona Notte",
+            bx: 6.50, by: 4.28, bz: 1.52, initYaw: 90,
+            desc: "Antibagno pulito e silenzioso: a destra Lavanderia/Ospiti e Camera Padronale (5), sul fondo Cabina Armadio (7). Nessuna porta sulla parete Nord per lasciare integra la spalliera del Mega-Loft.",
+            links: [
+              { to: 0, label: "Torna nel Mega-Loft" },
+              { to: 4, label: "Lavanderia" },
+              { to: 7, label: "Camera En-Suite" }
+            ]
+          },
+          {
+            id: "p05_lavanderia", code: "5", short: "Lavanderia",
+            title: "5 · Bagno Ospiti & Lavanderia",
+            bx: 4.65, by: 2.05, bz: 1.50, initYaw: 170,
+            desc: "Bagno di servizio e lavanderia attrezzata a servizio del Mega-Loft: colonna lavatrice/asciugatrice, lavabo, WC sospeso e doccia.",
+            links: [
+              { to: 3, label: "Corridoio" }
+            ]
+          },
+          {
+            id: "p06_bagno_ensuite", code: "6", short: "Bagno En-Suite",
+            title: "6 · Bagno Privato En-Suite",
+            bx: 6.72, by: 2.15, bz: 1.50, initYaw: 195,
+            desc: "Bagno padronale privato collegato direttamente alla Camera 5 tramite porta in vetro fumé.",
+            links: [
+              { to: 7, label: "Torna in Camera 5" }
+            ]
+          },
+          {
+            id: "p07_lounge_bar", code: "7", short: "Pranzo 8p & Bar",
+            title: "7 · Zona Pranzo 8 Posti, Cocktail Bar & Studio Open (ex Stanza 8)",
+            bx: 9.10, by: 6.80, bz: 1.52, initYaw: -85,
+            desc: "Ex Stanza 8 completamente fusa col salone: grande tavolo scultoreo da 8 posti, parete Cocktail Bar & Cantinetta illuminata a Est, scrivania smart working e vista panoramica di 8,85 metri verso il salone!",
+            links: [
+              { to: 2, label: "← Maxi Salone" },
+              { to: 1, label: "Cucina & Isola" }
+            ]
+          },
+          {
+            id: "p08_camera_suite", code: "8", short: "Camera En-Suite",
+            title: "8 · Camera Padronale Privata con Bagno En-Suite",
+            bx: 8.65, by: 1.85, bz: 1.52, initYaw: 105,
+            desc: "Mentre sopra hai 58 m² di Mega-Loft per vivere e ospitare, qui hai il tuo rifugio notte silenzioso con letto King, armadiatura filomuro e Bagno En-Suite privato.",
+            links: [
+              { to: 5, label: "Bagno En-Suite" },
+              { to: 3, label: "Corridoio" }
+            ]
+          }
+        ]
+      },
+
+      D: {
+        name: "Opzione D · Boutique SPA & Gym",
+        glb: "models/casa_opzione_d.glb",
+        panoDir: "pano_d",
+        summaryTitle: "Opzione D (Carta Bianca Architetto) — Boutique Loft, Private SPA & Home Gym",
+        summary: [
+          "Palette Boutique Hotel / Japandi Scuro: Noce Canaletto, Pietra Scura venata, Pelle Cognac e luce calda radente.",
+          "Open Space scultoreo: Cantinetta vini illuminata all'ingresso, isola monolitica in pietra scura e CAMINO A BIOETANOLO incassato sotto la TV!",
+          "Bagno 4 trasformato in PRIVATE HOME SPA: Vasca Freestanding scultorea + MINI-SAUNA FINLANDESE IN CEDRO con vetrata trasparente!",
+          "Boutique Master Suite (8+7) con cabina illuminata a LED verticali + Stanza 5 trasformata in HOME GYM DESIGN (spalliera noce, specchio LED, panca cognac) & Studio creativo!"
+        ],
+        nodes: [
+          {
+            id: "p01_ingresso", code: "1", short: "Ingresso & Vini",
+            title: "1 · Ingresso Boutique con Cantinetta Vini",
+            bx: 1.85, by: 4.45, bz: 1.52, initYaw: 65,
+            desc: "Atmosfera da boutique hotel appena entri: parete in noce con panca e cantinetta vini illuminata in vetro fumé, isola monolitica scura a destra e salone col camino a sinistra.",
+            links: [
+              { to: 1, label: "Cucina & Isola Scura" },
+              { to: 2, label: "Salone & Camino" },
+              { to: 3, label: "Corridoio" }
+            ]
+          },
+          {
+            id: "p02_cucina", code: "2", short: "Isola Pietra Scura",
+            title: "2 · Cucina in Noce & Isola Monolitica in Pietra Scura",
+            bx: 2.90, by: 2.15, bz: 1.52, initYaw: 8,
+            desc: "Cucina d'autore in Noce Canaletto e pietra scura venata con 3 sgabelli in pelle cognac, mantenendo gli scarichi esattamente dove sono oggi.",
+            links: [
+              { to: 0, label: "Ingresso" },
+              { to: 2, label: "Salone & Camino" },
+              { to: 3, label: "Corridoio" }
+            ]
+          },
+          {
+            id: "p03_salone", code: "3", short: "Salone & Camino",
+            title: "3 · Salone con Camino a Bioetanolo & Tavolo Rotondo",
+            bx: 5.05, by: 7.50, bz: 1.52, initYaw: -105,
+            desc: "Guarda verso Ovest: camino a bioetanolo acceso incassato nel monoblocco in pietra scura sotto la TV, divano bouclé antracite con cuscini cognac e tavolo scultoreo rotondo in noce!",
+            links: [
+              { to: 1, label: "Cucina & Isola" },
+              { to: 0, label: "Ingresso" },
+              { to: 3, label: "Corridoio" }
+            ]
+          },
+          {
+            id: "p04_corridoio", code: "4", short: "Corridoio",
+            title: "4 · Galleria / Disimpegno",
+            bx: 6.50, by: 4.28, bz: 1.52, initYaw: 90,
+            desc: "Collega in modo elegante la zona giorno ai due bagni (Quotidiano + Private SPA), alla Boutique Suite (Nord) e all'Atelier Gym/Studio (Sud).",
+            links: [
+              { to: 0, label: "Open Space" },
+              { to: 4, label: "Bagno & Lavanderia" },
+              { to: 5, label: "Private Home SPA" },
+              { to: 6, label: "Boutique Suite" },
+              { to: 7, label: "Home Gym & Studio" }
+            ]
+          },
+          {
+            id: "p05_bagno2", code: "5", short: "Bagno Quotidiano",
+            title: "5 · Bagno Quotidiano & Lavanderia in Noce",
+            bx: 4.65, by: 2.05, bz: 1.50, initYaw: 170,
+            desc: "Bagno funzionale di tutti i giorni con mobile in pietra scura, colonna lavanderia in noce, WC sospeso e doccia walk-in.",
+            links: [
+              { to: 3, label: "Corridoio" },
+              { to: 5, label: "Private Home SPA" }
+            ]
+          },
+          {
+            id: "p06_home_spa", code: "6", short: "Private SPA & Sauna",
+            title: "6 · Private Home SPA: Vasca Freestanding & Mini-Sauna in Cedro!",
+            bx: 6.85, by: 2.35, bz: 1.50, initYaw: 195,
+            desc: "Il secondo bagno (6,5 m²) diventa la tua SPA privata: mobile lavabo in pietra scura, vasca freestanding scultorea con rubinetto a terra in bronzo e MINI-SAUNA FINLANDESE IN CEDRO sul fondo!",
+            links: [
+              { to: 3, label: "Corridoio" },
+              { to: 6, label: "Boutique Suite" }
+            ]
+          },
+          {
+            id: "p07_suite", code: "7", short: "Boutique Suite",
+            title: "7 · Boutique Master Suite & Cabina a Vetrine LED",
+            bx: 8.65, by: 7.15, bz: 1.52, initYaw: 100,
+            desc: "Camera 5 stelle con boiserie retroilluminata in noce, comodini in pietra scura, cuscini cognac e cabina armadio (7) illuminata con profili LED verticali.",
+            links: [
+              { to: 3, label: "Corridoio" },
+              { to: 7, label: "Home Gym & Studio" }
+            ]
+          },
+          {
+            id: "p08_gym_atelier", code: "8", short: "Home Gym & Studio",
+            title: "8 · Atelier Personale: Boutique Home Gym & Studio Creativo",
+            bx: 9.40, by: 1.95, bz: 1.52, initYaw: 140,
+            desc: "A Est la tua palestra design (spalliera svedese in noce, grande specchio LED, panca in pelle cognac e rastrelliera manubri); a Ovest la postazione direzionale in noce con libreria LED!",
+            links: [
+              { to: 3, label: "Corridoio" },
+              { to: 5, label: "Private Home SPA" }
+            ]
+          }
+        ]
       }
     };
 
@@ -486,22 +690,31 @@
       document.getElementById('optSummaryList').innerHTML = opt.summary.map(s => `<li>${s}</li>`).join('');
 
       const isB = (activeOpt === 'B');
+      const isC = (activeOpt === 'C');
+      const isD = (activeOpt === 'D');
+      const hasEnSuite = (isB || isC);
+      const topRightTint = isC ? '#b88b58' : (isB ? '#5a7ea8' : '#6c8c78');
+      const topRightLbl = isC ? 'Pranzo/Bar' : (isB ? 'Cinema/Studio' : (isD ? 'Boutique 8' : 'Suite 8'));
+      const botRightLbl = hasEnSuite ? 'Camera 5' : (isD ? 'Gym/Studio' : 'Studio 5');
+      const b1Lbl = hasEnSuite ? 'En-S.' : (isD ? 'SPA' : 'B1');
+      const b2Lbl = hasEnSuite ? 'Lav.' : 'B2';
+
       miniMap.innerHTML = `
         <!-- Balconi -->
         <rect x="86" y="10" width="250" height="24" rx="2" fill="var(--muted)" fill-opacity="0.1" stroke="var(--border)" stroke-dasharray="3 2"/>
-        <text x="211" y="22" class="map-sub">Balcone Alto (Nord)</text>
+        <text x="211" y="22" class="map-sub">Balcone Alto (Nord · 8,85m)</text>
         <rect x="57" y="268" width="77" height="24" rx="2" fill="var(--muted)" fill-opacity="0.1" stroke="var(--border)" stroke-dasharray="3 2"/>
         <text x="96" y="280" class="map-sub">Balc. Sud</text>
 
         <!-- Zone tints -->
         <path d="M 86 34 L 228 34 L 228 148 L 134 148 L 134 268 L 57 268 L 57 180 L 18 180 L 18 135 L 86 135 Z" fill="#b88b58" fill-opacity="0.14"/>
         <rect x="57" y="180" width="77" height="88" fill="#d99b52" fill-opacity="0.14"/>
-        <rect x="228" y="34" width="108" height="114" fill="${isB ? '#5a7ea8' : '#6c8c78'}" fill-opacity="0.17"/>
+        <rect x="228" y="34" width="108" height="114" fill="${topRightTint}" fill-opacity="${isC ? '0.14' : '0.17'}"/>
         <rect x="274" y="148" width="62" height="32" fill="#6c8c78" fill-opacity="0.16"/>
         <rect x="134" y="148" width="140" height="32" fill="var(--muted)" fill-opacity="0.09"/>
         <rect x="134" y="180" width="44" height="88" fill="#5a8aa8" fill-opacity="0.15"/>
-        <rect x="178" y="180" width="50" height="88" fill="#5a8aa8" fill-opacity="0.22"/>
-        <rect x="228" y="180" width="108" height="88" fill="${isB ? '#6c8c78' : '#9a7aa0'}" fill-opacity="0.17"/>
+        <rect x="178" y="180" width="50" height="88" fill="${isD ? '#c47a4a' : '#5a8aa8'}" fill-opacity="0.22"/>
+        <rect x="228" y="180" width="108" height="88" fill="${hasEnSuite ? '#6c8c78' : '#9a7aa0'}" fill-opacity="0.17"/>
 
         <!-- Island -->
         <rect x="95" y="182" width="20" height="52" rx="2" fill="var(--primary)" fill-opacity="0.3" stroke="var(--primary)" stroke-width="1.4"/>
@@ -509,27 +722,29 @@
         <!-- Outer walls -->
         <path d="M 86 34 L 336 34 L 336 268 L 57 268 L 57 180 L 18 180 L 18 135 L 86 135 Z" class="map-wall"/>
         <!-- Internal walls -->
-        <line x1="228" y1="34" x2="228" y2="148" class="map-wall-thin"/>
-        <line x1="134" y1="148" x2="${isB ? 336 : 284}" y2="148" class="map-wall-thin"/>
-        ${isB ? '' : '<line x1="322" y1="148" x2="336" y2="148" class="map-wall-thin"/>'}
+        ${isC
+          ? '<line x1="228" y1="34" x2="228" y2="148" stroke="var(--primary)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.55"/><rect x="224" y="34" width="8" height="8" fill="var(--primary)"/>'
+          : '<line x1="228" y1="34" x2="228" y2="148" class="map-wall-thin"/>'}
+        <line x1="134" y1="148" x2="${hasEnSuite ? 336 : 284}" y2="148" class="map-wall-thin"/>
+        ${hasEnSuite ? '' : '<line x1="322" y1="148" x2="336" y2="148" class="map-wall-thin"/>'}
         <line x1="134" y1="180" x2="336" y2="180" class="map-wall-thin"/>
         <line x1="274" y1="148" x2="274" y2="180" class="map-wall-thin"/>
         <line x1="134" y1="180" x2="134" y2="268" class="map-wall-thin"/>
         <line x1="178" y1="180" x2="178" y2="268" class="map-wall-thin"/>
-        ${isB
+        ${hasEnSuite
           ? '<line x1="228" y1="210" x2="228" y2="268" class="map-wall-thin"/><line x1="228" y1="180" x2="228" y2="208" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="3 2"/>'
           : '<line x1="228" y1="180" x2="228" y2="268" class="map-wall-thin"/>'}
         <line x1="134" y1="148" x2="134" y2="180" stroke="var(--primary)" stroke-width="2.4"/>
 
         <!-- Room labels -->
-        <text x="156" y="70" class="map-lbl">Salone</text>
-        <text x="282" y="68" class="map-lbl">${isB ? 'Cinema/Studio' : 'Suite 8'}</text>
+        <text x="156" y="70" class="map-lbl">${isC ? 'Mega-Loft' : 'Salone'}</text>
+        <text x="282" y="68" class="map-lbl">${topRightLbl}</text>
         <text x="305" y="164" class="map-sub">Cab.7</text>
         <text x="204" y="164" class="map-sub">Corridoio</text>
         <text x="95" y="252" class="map-sub">Cucina</text>
-        <text x="156" y="248" class="map-sub">${isB ? 'Lav.' : 'B2'}</text>
-        <text x="203" y="248" class="map-sub">${isB ? 'En-S.' : 'B1'}</text>
-        <text x="282" y="248" class="map-lbl">${isB ? 'Camera 5' : 'Studio 5'}</text>
+        <text x="156" y="248" class="map-sub">${b2Lbl}</text>
+        <text x="203" y="248" class="map-sub">${b1Lbl}</text>
+        <text x="282" y="248" class="map-lbl">${botRightLbl}</text>
 
         <path id="visionCone" d="" fill="var(--primary)" fill-opacity="0.26" stroke="var(--primary)" stroke-width="1.2"/>
         <g id="mapPins"></g>
@@ -777,6 +992,8 @@
     // =========================================================================
     const btnOptA = document.getElementById('btnOptA');
     const btnOptB = document.getElementById('btnOptB');
+    const btnOptC = document.getElementById('btnOptC');
+    const btnOptD = document.getElementById('btnOptD');
     const modeBtns = {
       pano: document.getElementById('modePano'),
       fps: document.getElementById('modeGlbFps'),
@@ -784,7 +1001,7 @@
     };
 
     function styleButtons() {
-      [ ['A', btnOptA], ['B', btnOptB] ].forEach(([k, b]) => {
+      [ ['A', btnOptA], ['B', btnOptB], ['C', btnOptC], ['D', btnOptD] ].forEach(([k, b]) => {
         const on = (activeOpt === k);
         b.style.background = on ? 'var(--primary)' : 'transparent';
         b.style.color = on ? 'var(--primary-fg)' : 'var(--fg)';
@@ -843,6 +1060,8 @@
 
     btnOptA.addEventListener('click', () => setOption('A'));
     btnOptB.addEventListener('click', () => setOption('B'));
+    btnOptC.addEventListener('click', () => setOption('C'));
+    btnOptD.addEventListener('click', () => setOption('D'));
     modeBtns.pano.addEventListener('click', () => setMode('pano'));
     modeBtns.fps.addEventListener('click', () => setMode('fps'));
     modeBtns.doll.addEventListener('click', () => setMode('doll'));
