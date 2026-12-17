@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tour Virtuale 3D — Casa di Nonna (Opzione A)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+    :root {
+      --background: #f6f4f0;
+      --card: #ffffff;
+      --foreground: #1e1c1a;
+      --muted-foreground: #6b655e;
+      --border: #e3ddd4;
+      --card-border: #e3ddd4;
+      --primary: #8a643d;
+      --primary-foreground: #ffffff;
+      --error: #c44536;
+      --chart-1: #b88b58;
+      --chart-2: #d99b52;
+      --chart-3: #6c8c78;
+      --chart-4: #5a8aa8;
+      --chart-5: #9a7aa0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #141312;
+        --card: #1d1b19;
+        --foreground: #f2eee8;
+        --muted-foreground: #a59d92;
+        --border: #312d29;
+        --card-border: #312d29;
+        --primary: #d1a372;
+        --primary-foreground: #141312;
+        --error: #e06c5d;
+      }
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+  <style>
+    * { box-sizing: border-box; }
+    .hotspot-btn {
+      transform: translate(-50%, -50%);
+      transition: transform 160ms ease, background-color 160ms ease;
+    }
+    .hotspot-btn:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+    .hotspot-pulse {
+      animation: pulseRing 2.1s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.65); }
+      70% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+    }
+    .map-wall { stroke: var(--foreground); stroke-width: 2.5; fill: none; stroke-linecap: square; }
+    .map-wall-thin { stroke: var(--foreground); stroke-width: 1.6; fill: none; }
+    .map-wall-demo { stroke: var(--error); stroke-width: 1.4; stroke-dasharray: 4 3; opacity: 0.55; fill: none; }
+    .map-label { fill: var(--foreground); font-size: 12px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+    .map-sub { fill: var(--muted-foreground); font-size: 12px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+    .cam-pin { cursor: pointer; transition: transform 140ms ease; }
+    canvas { touch-action: none; user-select: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Top Header & Mode Switcher -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-base sm:text-lg font-semibold tracking-tight">Tour Virtuale Casa di Nonna · Opzione A</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">~100 m² netti · Isernia · 8 viste fotorealistiche coerenti + Esplorazione 3D</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Modalità di esplorazione">
+        <button id="modePhoto" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+          Tour Fotografico (8 Viste)
+        </button>
+        <button id="mode3DFps" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+          3D Prima Persona (Cammina)
+        </button>
+        <button id="mode3DDoll" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+          Plastico 3D (Dollhouse)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left / Main Stage (8 cols) -->
+      <section class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <!-- PHOTO TOUR VIEW -->
+        <div id="photoStage" class="space-y-0">
+          <!-- Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[var(--border)] text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="viewCounter" class="font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--primary)] font-semibold shrink-0">1 / 8</span>
+              <span id="viewTitle" class="font-semibold truncate">Ingresso → Open Space</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btnSourceToggle" class="px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)] font-medium cursor-pointer" title="Alterna tra render 3D Blender 100% coerenti e concept IA">Fonte: Blender 3D</button>
+              <button id="btnPrev" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">← Prec.</button>
+              <button id="btnAuto" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">▶ Tour Auto</button>
+              <button id="btnNext" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">Succ. →</button>
+              <button id="btnJump3D" class="px-2.5 py-1 rounded-md border border-[var(--border)] text-[var(--foreground)] bg-[var(--background)] hover:border-[var(--primary)] font-medium cursor-pointer">3D qui</button>
+            </div>
+          </div>
+
+          <!-- Image Viewport with Interactive Hotspots -->
+          <div class="relative w-full aspect-video bg-[var(--background)] overflow-hidden">
+            <img id="stageImg" src="" alt="Vista stanza" class="w-full h-full object-cover block transition-opacity duration-200" />
+            <div id="imgFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[var(--card)]">
+              <p class="text-sm font-medium mb-1">Immagine locale non accessibile in questa anteprima</p>
+              <p class="text-xs text-[var(--muted-foreground)] max-w-md">Apri il file locale <code class="px-1 py-0.5 rounded bg-[var(--background)]">tour_casa/index.html</code> nel browser oppure passa alla modalità <strong>3D Prima Persona / Plastico 3D</strong> qui sopra!</p>
+            </div>
+            <div id="hotspotLayer" class="absolute inset-0 pointer-events-none"></div>
+            <!-- Compass / Orientation Pill -->
+            <div id="compassBadge" class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)]/90 border border-[var(--border)] backdrop-blur-sm">
+              Vista verso Est / Nord-Est
+            </div>
+          </div>
+
+          <!-- Caption & Architectural Notes -->
+          <div class="p-3.5 space-y-2 border-t border-[var(--border)]">
+            <p id="viewDesc" class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed"></p>
+            <div id="viewMeta" class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]"></div>
+          </div>
+        </div>
+
+        <!-- 3D INTERACTIVE CANVAS VIEW -->
+        <div id="stage3D" class="hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[var(--border)] text-xs">
+            <div id="hint3D" class="text-[var(--muted-foreground)]">
+              <strong class="text-[var(--foreground)]">Prima Persona:</strong> usa <kbd class="px-1 py-0.5 rounded border border-[var(--border)]">W A S D</kbd> o frecce per camminare · <strong>Trascina</strong> col mouse per guardarti intorno
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnReset3D" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer">Centra Vista</button>
+              <button id="btnMatchPhoto" class="px-2.5 py-1 rounded-md border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] font-medium cursor-pointer">Vedi Foto Stanza</button>
+            </div>
+          </div>
+          <div class="relative w-full aspect-video bg-[var(--background)] overflow-hidden">
+            <canvas id="canvas3D" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+            <!-- On-screen mobile / mouse D-pad for First-Person -->
+            <div id="fpsControls" class="absolute bottom-3 left-3 flex items-center gap-1 bg-[var(--card)]/85 border border-[var(--border)] rounded-lg p-1.5 backdrop-blur-sm">
+              <button data-move="left" class="w-8 h-8 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-bold cursor-pointer" title="Sinistra (A)">←</button>
+              <div class="flex flex-col gap-1">
+                <button data-move="fwd" class="w-8 h-8 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-bold cursor-pointer" title="Avanti (W)">↑</button>
+                <button data-move="back" class="w-8 h-8 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-bold cursor-pointer" title="Indietro (S)">↓</button>
+              </div>
+              <button data-move="right" class="w-8 h-8 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-bold cursor-pointer" title="Destra (D)">→</button>
+            </div>
+            <div id="roomHud" class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--card)]/90 border border-[var(--border)] backdrop-blur-sm">
+              Open Space · Ingresso
+            </div>
+          </div>
+          <!-- Quick Teleport Strip -->
+          <div class="px-3.5 py-2.5 border-t border-[var(--border)] flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-[var(--muted-foreground)] mr-1">Teletrasporta:</span>
+            <div id="teleportBar" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Synchronized Interactive Floor Plan + Room List (4 cols) -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">Mappa Sincronizzata (Opzione A)</span>
+            <span class="text-[var(--muted-foreground)]">Nord ↑ (Balcone Alto)</span>
+          </div>
+          <svg id="miniMap" viewBox="0 0 360 305" class="w-full h-auto block" role="img" aria-label="Planimetria interattiva con posizione telecamera">
+            <!-- Balconi -->
+            <rect x="85" y="10" width="250" height="24" rx="2" fill="var(--muted-foreground)" fill-opacity="0.08" stroke="var(--border)" stroke-dasharray="3 2"/>
+            <text x="210" y="22" class="map-sub">Balcone Alto (Nord)</text>
+            <rect x="52" y="268" width="80" height="24" rx="2" fill="var(--muted-foreground)" fill-opacity="0.08" stroke="var(--border)" stroke-dasharray="3 2"/>
+            <text x="92" y="280" class="map-sub">Balc. Sud</text>
+
+            <!-- Zone tints -->
+            <path d="M 85 34 L 228 34 L 228 148 L 132 148 L 132 268 L 52 268 L 52 184 L 16 184 L 16 134 L 85 134 Z" fill="var(--chart-1)" fill-opacity="0.13"/>
+            <rect x="52" y="184" width="80" height="84" fill="var(--chart-2)" fill-opacity="0.14"/>
+            <rect x="228" y="34" width="107" height="114" fill="var(--chart-3)" fill-opacity="0.14"/>
+            <rect x="282" y="148" width="53" height="36" fill="var(--chart-3)" fill-opacity="0.18"/>
+            <rect x="132" y="148" width="150" height="36" fill="var(--muted-foreground)" fill-opacity="0.08"/>
+            <rect x="132" y="184" width="46" height="84" fill="var(--chart-4)" fill-opacity="0.15"/>
+            <rect x="178" y="184" width="50" height="84" fill="var(--chart-4)" fill-opacity="0.20"/>
+            <rect x="228" y="184" width="107" height="84" fill="var(--chart-5)" fill-opacity="0.14"/>
+
+            <!-- Island & key furniture -->
+            <rect x="56" y="188" width="14" height="72" rx="1" fill="var(--card)" stroke="var(--muted-foreground)" stroke-width="1"/>
+            <rect x="88" y="176" width="22" height="58" rx="2" fill="var(--primary)" fill-opacity="0.25" stroke="var(--primary)" stroke-width="1.5"/>
+
+            <!-- Outer walls -->
+            <path d="M 85 34 L 335 34 L 335 268 L 52 268 L 52 184 L 16 184 L 16 134 L 85 134 Z" class="map-wall"/>
+            <!-- Demolished reference -->
+            <line x1="85" y1="134" x2="85" y2="148" class="map-wall-demo"/>
+            <line x1="52" y1="184" x2="132" y2="184" class="map-wall-demo"/>
+            <line x1="85" y1="148" x2="132" y2="148" class="map-wall-demo"/>
+            <!-- Kept walls -->
+            <line x1="228" y1="34" x2="228" y2="148" class="map-wall-thin"/>
+            <line x1="132" y1="148" x2="294" y2="148" class="map-wall-thin"/>
+            <line x1="322" y1="148" x2="335" y2="148" class="map-wall-thin"/>
+            <line x1="132" y1="184" x2="335" y2="184" class="map-wall-thin"/>
+            <line x1="282" y1="148" x2="282" y2="184" class="map-wall-thin"/>
+            <line x1="132" y1="184" x2="132" y2="268" class="map-wall-thin"/>
+            <line x1="178" y1="184" x2="178" y2="268" class="map-wall-thin"/>
+            <line x1="228" y1="184" x2="228" y2="268" class="map-wall-thin"/>
+            <!-- Antibagno flush door -->
+            <line x1="132" y1="148" x2="132" y2="184" stroke="var(--primary)" stroke-width="2.4"/>
+
+            <!-- Room short labels -->
+            <text x="156" y="72" class="map-label">Salone 9</text>
+            <text x="282" y="72" class="map-label">Suite 8</text>
+            <text x="308" y="166" class="map-sub">Cab.7</text>
+            <text x="206" y="166" class="map-sub">Corridoio 6</text>
+            <text x="92" y="250" class="map-sub">Cuc.2</text>
+            <text x="155" y="246" class="map-sub">B2</text>
+            <text x="203" y="246" class="map-sub">B1</text>
+            <text x="282" y="228" class="map-label">Studio 5</text>
+
+            <!-- Live Vision Cone & Camera Pins -->
+            <path id="visionCone" d="" fill="var(--primary)" fill-opacity="0.24" stroke="var(--primary)" stroke-width="1"/>
+            <g id="mapPins"></g>
+            <circle id="liveDot" cx="0" cy="0" r="5" fill="var(--primary)" stroke="var(--background)" stroke-width="2" class="hidden"/>
+          </svg>
+          <p class="text-xs text-[var(--muted-foreground)]">Clicca un numero sulla piantina (o gli hotspot sulla foto) per spostarti da una stanza all'altra.</p>
+        </div>
+
+        <!-- Room Index List -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1.5">
+          <div class="text-xs font-semibold px-1 pb-1 border-b border-[var(--border)]">Percorso completo (8 tappe)</div>
+          <div id="roomList" class="grid grid-cols-2 lg:grid-cols-1 gap-1 text-xs"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TOUR DATA (8 GEOMETRICALLY COHERENT VIEWPOINTS)
+    // =========================================================================
+    const VIEWS = [
+      {
+        id: 0,
+        code: "1",
+        short: "Ingresso → Open Space",
+        title: "1 · Ingresso (1) verso Open Space",
+        img: "img_blender/01_ingresso.jpg",
+        imgAi: "img/01_ingresso.jpg",
+        compass: "Sguardo verso Est · Ingresso a Ovest",
+        desc: "Entrando da Ovest trovi subito la nicchia appendiabiti in doghe di rovere a sinistra. A destra si apre la cucina (2) con l'isola e il balcone Sud, al centro-destra la porta filomuro per il corridoio, e a sinistra il salone (9) con il balcone Nord.",
+        tags: ["Zona 1 + 2 + 9 (~38 m²)", "Doppia esposizione", "Porta filomuro antibagno"],
+        mapX: 38, mapY: 160, mapDeg: 5,
+        fps: { x: 0.9, z: 4.8, yaw: 0.12 },
+        hotspots: [
+          { x: 70, y: 66, label: "Vai in Cucina & Isola →", target: 1 },
+          { x: 35, y: 55, label: "Entra nel Salone →", target: 2 },
+          { x: 59, y: 52, label: "Apri Corridoio →", target: 3 }
+        ]
+      },
+      {
+        id: 1,
+        code: "2",
+        short: "Cucina & Isola → Salone",
+        title: "2 · Cucina (2) con Isola guardando il Salone (9)",
+        img: "img_blender/02_cucina_salone.jpg",
+        imgAi: "img/02_cucina_salone.jpg",
+        compass: "Sguardo verso Nord · Balcone Cucina alle spalle",
+        desc: "Con il balcone di servizio alle spalle (Sud), guardi lungo l'isola parallela alle colonne cucina (scarichi fissi sulla parete Ovest!). A sinistra noti l'apertura dell'ingresso (1), a destra la porta filomuro del corridoio, e davanti il salone che si allarga fino al balcone Nord.",
+        tags: ["Scarichi invariati", "Isola con 3 sgabelli", "Vista passante Sud → Nord"],
+        mapX: 98, mapY: 248, mapDeg: -88,
+        fps: { x: 3.1, z: 8.5, yaw: -Math.PI / 2 },
+        hotspots: [
+          { x: 52, y: 52, label: "Avanza in Salone →", target: 2 },
+          { x: 81, y: 56, label: "Entra nel Corridoio →", target: 3 },
+          { x: 32, y: 54, label: "← Torna all'Ingresso", target: 0 }
+        ]
+      },
+      {
+        id: 2,
+        code: "3",
+        short: "Salone → Isola & Cucina",
+        title: "3 · Salone (9) guardando verso Isola e Cucina (2)",
+        img: "img_blender/03_salone_cucina.jpg",
+        imgAi: "img/03_salone_cucina.jpg",
+        compass: "Sguardo verso Sud · Balcone Alto alle spalle",
+        desc: "Controcampo esatto a 180° dal balcone Nord: a sinistra il divano a L e la porta filomuro verso il corridoio, a destra la parete TV in rovere e l'imbocco dell'ingresso (1), sul fondo l'isola, la cucina e la luce naturale del balcone Sud.",
+        tags: ["Salone ~22 m²", "Controcampo 180° coerente", "Luce Nord + Sud"],
+        mapX: 162, mapY: 56, mapDeg: 102,
+        fps: { x: 5.5, z: 0.9, yaw: Math.PI / 2 + 0.2 },
+        hotspots: [
+          { x: 56, y: 58, label: "Vai all'Isola & Cucina →", target: 1 },
+          { x: 78, y: 55, label: "Vai all'Ingresso →", target: 0 },
+          { x: 25, y: 50, label: "← Apri Corridoio", target: 3 }
+        ]
+      },
+      {
+        id: 3,
+        code: "4",
+        short: "Corridoio / Disimpegno",
+        title: "4 · Corridoio / Antibagno (6)",
+        img: "img_blender/04_corridoio.jpg",
+        imgAi: "img/04_corridoio.jpg",
+        compass: "Sguardo verso Est · Da porta filomuro",
+        desc: "Disimpegno lungo e pulito con porte filomuro a tutta altezza e gola LED a soffitto: a destra le 3 porte di Bagno 2 (Lavanderia), Bagno 1 (Padronale) e Studio (5); in fondo a sinistra l'accesso alla Camera Suite (8); sul fondo armadiatura a muro a filo parete.",
+        tags: ["Antibagno a norma", "3 porte a dx · 1 a sx", "Armadio a muro sul fondo"],
+        mapX: 148, mapY: 166, mapDeg: 0,
+        fps: { x: 4.7, z: 5.1, yaw: 0 },
+        hotspots: [
+          { x: 76, y: 58, label: "Bagno 2 + Lavanderia →", target: 4 },
+          { x: 64, y: 55, label: "Bagno 1 Padronale →", target: 5 },
+          { x: 40, y: 56, label: "← Camera Suite (8)", target: 6 },
+          { x: 59, y: 54, label: "Studio / Ospiti (5) →", target: 7 }
+        ]
+      },
+      {
+        id: 4,
+        code: "5",
+        short: "Bagno 2 + Lavanderia",
+        title: "5 · Bagno 2 Ospiti & Lavanderia (3)",
+        img: "img_blender/05_bagno_lavanderia.jpg",
+        imgAi: "img/05_bagno_lavanderia.jpg",
+        compass: "Sguardo verso Sud · Pianta stretta e lunga",
+        desc: "Sfrutta la pianta stretta e lunga perpendicolare al corridoio: a sinistra (parete scarichi condivisa col Bagno 1) colonna chiusa con lavatrice/asciugatrice impilate, mobile lavabo in rovere e WC sospeso; sul fondo doccia walk-in con finestra.",
+        tags: ["~5,5 m² · Scarichi condivisi", "Lavanderia a scomparsa", "Doccia walk-in"],
+        mapX: 155, mapY: 198, mapDeg: 90,
+        fps: { x: 5.0, z: 6.2, yaw: Math.PI / 2 },
+        hotspots: [
+          { x: 18, y: 86, label: "← Torna in Corridoio", target: 3 },
+          { x: 82, y: 86, label: "Passa al Bagno 1 →", target: 5 }
+        ]
+      },
+      {
+        id: 5,
+        code: "6",
+        short: "Bagno 1 Padronale",
+        title: "6 · Bagno 1 Padronale (4)",
+        img: "img_blender/06_bagno_padronale.jpg",
+        imgAi: "img/06_bagno_padronale.jpg",
+        compass: "Sguardo verso Sud · Pianta stretta e lunga",
+        desc: "Bagno principale in gres effetto travertino caldo e rubinetteria bronzo spazzolato: lungo la parete destra (condivisa col Bagno 2) mobile sospeso con specchio retroilluminato e sanitari filomuro; sul fondo ampia doccia walk-in a tutta larghezza sotto la finestra.",
+        tags: ["~6–8 m² · Walk-in XXL", "Travertino & bronzo", "Scarichi su parete condivisa"],
+        mapX: 203, mapY: 198, mapDeg: 90,
+        fps: { x: 6.7, z: 6.2, yaw: Math.PI / 2 },
+        hotspots: [
+          { x: 18, y: 86, label: "← Torna in Corridoio", target: 3 },
+          { x: 82, y: 86, label: "Vai in Camera Suite →", target: 6 }
+        ]
+      },
+      {
+        id: 6,
+        code: "7",
+        short: "Camera Suite + Cabina",
+        title: "7 · Camera Suite (8) + Cabina Armadio (7)",
+        img: "img_blender/07_suite_cabina.jpg",
+        imgAi: "img/07_suite_cabina.jpg",
+        compass: "Sguardo verso Est · Balcone Alto a sx, Cabina a dx",
+        desc: "Stanza matrimoniale ampia (~17 m²) con portafinestra sul Balcone Alto a sinistra (Nord) e porta scorrevole in vetro fumé a destra (Sud) che collega direttamente l'ex stanza 7 trasformata in Cabina Armadio walk-in illuminata.",
+        tags: ["Suite ~17 m² + Cabina ~5 m²", "Vetro fumé", "Accesso Balcone Alto"],
+        mapX: 242, mapY: 96, mapDeg: 0,
+        fps: { x: 8.1, z: 2.2, yaw: 0 },
+        hotspots: [
+          { x: 16, y: 86, label: "← Torna in Corridoio", target: 3 },
+          { x: 82, y: 86, label: "Vai allo Studio (5) →", target: 7 }
+        ]
+      },
+      {
+        id: 7,
+        code: "8",
+        short: "Studio / Stanza Ospiti",
+        title: "8 · Studio Home Office & Ospiti (5)",
+        img: "img_blender/08_studio.jpg",
+        imgAi: "img/08_studio.jpg",
+        compass: "Sguardo verso Sud · Allineata a Camera 8",
+        desc: "Stanza polivalente (~13–14 m²) allineata alla Camera 8: postazione smart working in rovere naturale accanto alla libreria LED a tutta altezza a destra (parete Ovest), divano letto per ospiti/relax a sinistra (parete Est) e ampia finestra a Sud.",
+        tags: ["~13–14 m² · Smart working", "Libreria LED su misura", "Divano letto ospiti"],
+        mapX: 278, mapY: 196, mapDeg: 90,
+        fps: { x: 9.5, z: 6.2, yaw: Math.PI / 2 },
+        hotspots: [
+          { x: 18, y: 86, label: "← Torna in Corridoio", target: 3 },
+          { x: 82, y: 86, label: "Riparti dall'Ingresso →", target: 0 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. PHOTO TOUR CONTROLLER + SYNCHRONIZED SVG MINIMAP
+    // =========================================================================
+    let currentView = 0;
+    let currentMode = 'photo'; // 'photo' | 'fps' | 'doll'
+    let photoSource = 'blender'; // 'blender' (100% coherent) | 'ai' (moodboard)
+    let autoTimer = null;
+
+    const stageImg = document.getElementById('stageImg');
+    const imgFallback = document.getElementById('imgFallback');
+    const hotspotLayer = document.getElementById('hotspotLayer');
+    const viewCounter = document.getElementById('viewCounter');
+    const viewTitle = document.getElementById('viewTitle');
+    const viewDesc = document.getElementById('viewDesc');
+    const viewMeta = document.getElementById('viewMeta');
+    const compassBadge = document.getElementById('compassBadge');
+    const mapPins = document.getElementById('mapPins');
+    const visionCone = document.getElementById('visionCone');
+    const liveDot = document.getElementById('liveDot');
+    const roomList = document.getElementById('roomList');
+    const teleportBar = document.getElementById('teleportBar');
+
+    stageImg.onerror = () => {
+      imgFallback.classList.remove('hidden');
+    };
+    stageImg.onload = () => {
+      imgFallback.classList.add('hidden');
+    };
+
+    function buildMapPinsAndLists() {
+      mapPins.innerHTML = VIEWS.map(v => `
+        <g class="cam-pin" data-idx="${v.id}">
+          <circle cx="${v.mapX}" cy="${v.mapY}" r="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+          <text x="${v.mapX}" y="${v.mapY + 0.5}" font-size="12" font-weight="700" fill="var(--foreground)" text-anchor="middle" dominant-baseline="middle">${v.code}</text>
+        </g>
+      `).join('');
+
+      mapPins.querySelectorAll('.cam-pin').forEach(pin => {
+        pin.addEventListener('click', () => {
+          const idx = Number(pin.dataset.idx);
+          selectView(idx, true);
+        });
+      });
+
+      roomList.innerHTML = VIEWS.map(v => `
+        <button data-idx="${v.id}" class="room-item w-full text-left px-2.5 py-1.5 rounded-lg border border-transparent hover:bg-[var(--background)] flex items-center gap-2 cursor-pointer transition-colors">
+          <span class="w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center shrink-0 border border-[var(--border)]">${v.code}</span>
+          <span class="truncate">${v.short}</span>
+        </button>
+      `).join('');
+
+      roomList.querySelectorAll('.room-item').forEach(btn => {
+        btn.addEventListener('click', () => selectView(Number(btn.dataset.idx), true));
+      });
+
+      teleportBar.innerHTML = VIEWS.map(v => `
+        <button data-idx="${v.id}" class="tp-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] cursor-pointer">${v.code} · ${v.short.split('→')[0].trim()}</button>
+      `).join('');
+
+      teleportBar.querySelectorAll('.tp-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          currentView = idx;
+          teleportFpsTo(VIEWS[idx].fps);
+          if (currentMode === 'doll') setMode('fps');
+          updateMapHighlights();
+        });
+      });
+    }
+
+    function setCone(cx, cy, deg) {
+      const rad = (deg * Math.PI) / 180;
+      const spread = (34 * Math.PI) / 180;
+      const len = 46;
+      const x1 = cx + Math.cos(rad - spread) * len;
+      const y1 = cy + Math.sin(rad - spread) * len;
+      const x2 = cx + Math.cos(rad + spread) * len;
+      const y2 = cy + Math.sin(rad + spread) * len;
+      visionCone.setAttribute('d', `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${len} ${len} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`);
+    }
+
+    function updateMapHighlights() {
+      const v = VIEWS[currentView];
+      if (currentMode === 'photo') {
+        setCone(v.mapX, v.mapY, v.mapDeg);
+        liveDot.classList.add('hidden');
+      }
+      mapPins.querySelectorAll('.cam-pin').forEach(pin => {
+        const active = Number(pin.dataset.idx) === currentView && currentMode === 'photo';
+        const c = pin.querySelector('circle');
+        const t = pin.querySelector('text');
+        c.setAttribute('fill', active ? 'var(--primary)' : 'var(--card)');
+        t.setAttribute('fill', active ? 'var(--primary-foreground)' : 'var(--foreground)');
+      });
+      roomList.querySelectorAll('.room-item').forEach(btn => {
+        const active = Number(btn.dataset.idx) === currentView;
+        btn.className = active
+          ? 'room-item w-full text-left px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--foreground)] font-semibold flex items-center gap-2 cursor-pointer'
+          : 'room-item w-full text-left px-2.5 py-1.5 rounded-lg border border-transparent hover:bg-[var(--background)] text-[var(--muted-foreground)] flex items-center gap-2 cursor-pointer';
+      });
+    }
+
+    function selectView(idx, sync3D = false) {
+      currentView = (idx + VIEWS.length) % VIEWS.length;
+      const v = VIEWS[currentView];
+      stageImg.src = photoSource === 'blender' ? v.img : v.imgAi;
+      stageImg.alt = v.title;
+      viewCounter.textContent = `${currentView + 1} / ${VIEWS.length}`;
+      viewTitle.textContent = v.title;
+      compassBadge.textContent = v.compass;
+      viewDesc.textContent = v.desc;
+      viewMeta.innerHTML = v.tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">${t}</span>`).join('');
+
+      hotspotLayer.innerHTML = v.hotspots.map(h => `
+        <button data-target="${h.target}" style="left:${h.x}%;top:${h.y}%;"
+          class="hotspot-btn hotspot-pulse pointer-events-auto absolute px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--card)]/90 text-[var(--foreground)] border border-[var(--primary)] shadow-md cursor-pointer backdrop-blur-sm whitespace-nowrap">
+          ${h.label}
+        </button>
+      `).join('');
+
+      hotspotLayer.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          stopAuto();
+          selectView(Number(b.dataset.target), true);
+        });
+      });
+
+      if (sync3D) {
+        teleportFpsTo(v.fps);
+      }
+      updateMapHighlights();
+    }
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        document.getElementById('btnAuto').textContent = '▶ Tour Auto';
+      }
+    }
+
+    document.getElementById('btnSourceToggle').addEventListener('click', (e) => {
+      photoSource = photoSource === 'blender' ? 'ai' : 'blender';
+      e.target.textContent = photoSource === 'blender' ? 'Fonte: Blender 3D' : 'Fonte: Concept IA';
+      selectView(currentView, false);
+    });
+    document.getElementById('btnPrev').addEventListener('click', () => { stopAuto(); selectView(currentView - 1, true); });
+    document.getElementById('btnNext').addEventListener('click', () => { stopAuto(); selectView(currentView + 1, true); });
+    document.getElementById('btnAuto').addEventListener('click', () => {
+      if (autoTimer) {
+        stopAuto();
+      } else {
+        document.getElementById('btnAuto').textContent = '⏸ Pausa';
+        autoTimer = setInterval(() => selectView(currentView + 1, true), 4200);
+      }
+    });
+    document.getElementById('btnJump3D').addEventListener('click', () => {
+      stopAuto();
+      teleportFpsTo(VIEWS[currentView].fps);
+      setMode('fps');
+    });
+
+    // =========================================================================
+    // 3. PURE INLINE 3D ARCHITECTURAL ENGINE (FIRST-PERSON + DOLLHOUSE 3D)
+    // =========================================================================
+    // Real-world meter coordinates matching corrected Option A floor plan:
+    // X: 0..11.4m (West -> East), Z: -1.2..10.2m (North -> South), Y: 0..2.85m
+    const canvas = document.getElementById('canvas3D');
+    const ctx = canvas.getContext('2d');
+    const roomHud = document.getElementById('roomHud');
+
+    const H = 2.8;   // Ceiling height (m)
+    const HD = 2.15; // Dollhouse cutaway wall height (m)
+    const fpsState = { x: 0.9, y: 1.62, z: 4.8, yaw: 0.12, pitch: -0.04 };
+    const dollState = { yaw: -0.62, pitch: 0.68, dist: 15.2, cx: 5.8, cz: 4.7 };
+
+    const quads = []; // { pts: [[x,y,z],...], color, stroke, category, doubleSided }
+
+    function addQuad(p0, p1, p2, p3, color, stroke = null, category = 'wall') {
+      quads.push({ pts: [p0, p1, p2, p3], color, stroke, category });
+    }
+
+    // Subdivided floor/horizontal plane for clean painter's Z-sorting
+    function addFloor(x1, z1, x2, z2, y, color, stroke, step = 1.6) {
+      const nx = Math.max(1, Math.round(Math.abs(x2 - x1) / step));
+      const nz = Math.max(1, Math.round(Math.abs(z2 - z1) / step));
+      const dx = (x2 - x1) / nx;
+      const dz = (z2 - z1) / nz;
+      for (let i = 0; i < nx; i++) {
+        for (let j = 0; j < nz; j++) {
+          const ax = x1 + i * dx, bx = ax + dx;
+          const az = z1 + j * dz, bz = az + dz;
+          addQuad([ax, y, az], [bx, y, az], [bx, y, bz], [ax, y, bz], color, stroke, 'floor');
+        }
+      }
+    }
+
+    // Subdivided vertical wall segment
+    function addWall(x1, z1, x2, z2, y1, y2, color, stroke = 'rgba(60,52,44,0.22)', step = 1.5, category = 'wall') {
+      const dist = Math.hypot(x2 - x1, z2 - z1);
+      const n = Math.max(1, Math.round(dist / step));
+      for (let i = 0; i < n; i++) {
+        const t0 = i / n, t1 = (i + 1) / n;
+        const ax = x1 + (x2 - x1) * t0, az = z1 + (z2 - z1) * t0;
+        const bx = x1 + (x2 - x1) * t1, bz = z1 + (z2 - z1) * t1;
+        addQuad([ax, y1, az], [bx, y1, bz], [bx, y2, bz], [ax, y2, az], color, stroke, category);
+      }
+    }
+
+    // Wall with doorway gap (tStart..tEnd in meters along wall)
+    function addWallWithDoor(x1, z1, x2, z2, dStart, dEnd, doorH, color, doorColor = null) {
+      const len = Math.hypot(x2 - x1, z2 - z1);
+      const ux = (x2 - x1) / len, uz = (z2 - z1) / len;
+      if (dStart > 0.02) addWall(x1, z1, x1 + ux * dStart, z1 + uz * dStart, 0, H, color);
+      if (dEnd < len - 0.02) addWall(x1 + ux * dEnd, z1 + uz * dEnd, x2, z2, 0, H, color);
+      // Lintel above door
+      addWall(x1 + ux * dStart, z1 + uz * dStart, x1 + ux * dEnd, z1 + uz * dEnd, doorH, H, color);
+      if (doorColor) {
+        addWall(x1 + ux * dStart, z1 + uz * dStart, x1 + ux * dEnd, z1 + uz * dEnd, 0, doorH, doorColor, 'rgba(80,70,60,0.45)', 1.5, 'glass');
+      }
+    }
+
+    // 3D Furniture Box
+    function addBox(x1, y1, z1, x2, y2, z2, topCol, sideCol, frontCol = sideCol) {
+      // Top
+      addQuad([x1, y2, z1], [x2, y2, z1], [x2, y2, z2], [x1, y2, z2], topCol, 'rgba(60,50,40,0.2)', 'furn');
+      // North (z1)
+      addQuad([x1, y1, z1], [x2, y1, z1], [x2, y2, z1], [x1, y2, z1], frontCol, 'rgba(60,50,40,0.18)', 'furn');
+      // South (z2)
+      addQuad([x2, y1, z2], [x1, y1, z2], [x1, y2, z2], [x2, y2, z2], frontCol, 'rgba(60,50,40,0.18)', 'furn');
+      // West (x1)
+      addQuad([x1, y1, z2], [x1, y1, z1], [x1, y2, z1], [x1, y2, z2], sideCol, 'rgba(60,50,40,0.18)', 'furn');
+      // East (x2)
+      addQuad([x2, y1, z1], [x2, y1, z2], [x2, y2, z2], [x2, y2, z1], sideCol, 'rgba(60,50,40,0.18)', 'furn');
+    }
+
+    function buildApartmentGeometry() {
+      quads.length = 0;
+      const OAK = '#c9a67c';
+      const OAK_LINE = 'rgba(120,86,52,0.18)';
+      const TILE = '#d7cfc2';
+      const TILE_LINE = 'rgba(110,100,88,0.18)';
+      const BALC = '#c5bfb5';
+      const WALL_A = '#ece6dc';
+      const WALL_B = '#e2dad0';
+      const GLASS = 'rgba(155, 205, 232, 0.35)';
+      const SMOKED = 'rgba(72, 62, 54, 0.38)';
+
+      // --- FLOORS ---
+      addFloor(2.6, 0.0, 7.6, 4.4, 0, OAK, OAK_LINE);  // Salone 9
+      addFloor(7.6, 0.0, 11.4, 4.4, 0, OAK, OAK_LINE); // Camera Suite 8
+      addFloor(0.0, 3.8, 2.6, 5.8, 0, OAK, OAK_LINE);  // Ingresso 1
+      addFloor(2.6, 4.4, 4.2, 5.8, 0, OAK, OAK_LINE);  // Open transition
+      addFloor(4.2, 4.4, 9.6, 5.8, 0, OAK, OAK_LINE);  // Corridoio 6
+      addFloor(9.6, 4.4, 11.4, 5.8, 0, OAK, OAK_LINE); // Cabina 7
+      addFloor(1.4, 5.8, 4.2, 9.2, 0, OAK, OAK_LINE);  // Cucina 2
+      addFloor(4.2, 5.8, 5.8, 9.2, 0, TILE, TILE_LINE); // Bagno 2
+      addFloor(5.8, 5.8, 7.6, 9.2, 0, TILE, TILE_LINE); // Bagno 1
+      addFloor(7.6, 5.8, 11.4, 9.2, 0, OAK, OAK_LINE); // Studio 5
+      // Balconi
+      addFloor(2.6, -1.2, 11.4, 0.0, -0.02, BALC, TILE_LINE);
+      addFloor(1.4, 9.2, 4.2, 10.2, -0.02, BALC, TILE_LINE);
+
+      // --- OUTER PERIMETER WALLS ---
+      // North wall (with big balcony sliding doors in Salone 9 & Suite 8)
+      addWallWithDoor(2.6, 0.0, 7.6, 0.0, 1.0, 4.0, 2.35, WALL_A, GLASS);
+      addWallWithDoor(7.6, 0.0, 11.4, 0.0, 0.9, 2.7, 2.35, WALL_A, GLASS);
+      // East outer wall (x = 11.4)
+      addWall(11.4, 0.0, 11.4, 9.2, 0, H, WALL_B);
+      // South outer wall (z = 9.2)
+      addWallWithDoor(1.4, 9.2, 4.2, 9.2, 1.0, 2.1, 2.3, WALL_A, GLASS); // Balcone Cucina
+      addWallWithDoor(4.2, 9.2, 5.8, 9.2, 0.4, 1.2, 2.2, WALL_A, GLASS); // Finestra B2
+      addWallWithDoor(5.8, 9.2, 7.6, 9.2, 0.45, 1.35, 2.2, WALL_A, GLASS); // Finestra B1
+      addWallWithDoor(7.6, 9.2, 11.4, 9.2, 1.2, 2.6, 2.25, WALL_A, GLASS); // Finestra Studio 5
+      // West outer stepped envelope
+      addWall(2.6, 0.0, 2.6, 3.8, 0, H, WALL_B); // West wall of Salone 9
+      addWall(0.0, 3.8, 2.6, 3.8, 0, H, WALL_A); // North wall of Ingresso 1
+      addWall(0.0, 3.8, 0.0, 5.8, 0, H, WALL_B); // Front entrance door wall
+      addWall(0.0, 5.8, 1.4, 5.8, 0, H, WALL_A); // Step from Ingresso to Cucina
+      addWall(1.4, 5.8, 1.4, 9.2, 0, H, WALL_B); // West wall of Cucina 2
+
+      // Balcony railings
+      addWall(2.6, -1.2, 11.4, -1.2, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 2.2, 'balc');
+      addWall(2.6, -1.2, 2.6, 0.0, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 1.5, 'balc');
+      addWall(11.4, -1.2, 11.4, 0.0, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 1.5, 'balc');
+      addWall(1.4, 10.2, 4.2, 10.2, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 1.5, 'balc');
+      addWall(1.4, 9.2, 1.4, 10.2, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 1.5, 'balc');
+      addWall(4.2, 9.2, 4.2, 10.2, 0, 1.0, 'rgba(130,125,118,0.45)', 'rgba(80,75,70,0.6)', 1.5, 'balc');
+
+      // --- INTERNAL WALLS (OPTION A) ---
+      // Salone 9 | Camera Suite 8
+      addWall(7.6, 0.0, 7.6, 4.4, 0, H, WALL_B);
+      // Corridor North wall (z = 4.4, from x = 4.2 to 11.4)
+      addWall(4.2, 4.4, 7.6, 4.4, 0, H, WALL_A); // Behind Salone sofa
+      addWallWithDoor(7.6, 4.4, 9.6, 4.4, 0.3, 1.15, 2.15, WALL_A); // Door into Suite 8
+      addWallWithDoor(9.6, 4.4, 11.4, 4.4, 0.25, 1.55, 2.2, WALL_A, SMOKED); // Smoked glass door Suite 8 <-> Cabina 7
+      // Corridor West divider (porta filomuro antibagno at x = 4.2)
+      addWallWithDoor(4.2, 4.4, 4.2, 5.8, 0.25, 1.15, 2.15, WALL_B);
+      // Corridor East end (x = 9.6, separates Corridoio 6 from Cabina 7)
+      addWall(9.6, 4.4, 9.6, 5.8, 0, H, '#c8c0b4'); // Concealed greige cabinetry wall
+      // Corridor South wall (z = 5.8, doors to B2, B1, Studio 5)
+      addWallWithDoor(4.2, 5.8, 5.8, 5.8, 0.4, 1.15, 2.15, WALL_A); // Bagno 2 door
+      addWallWithDoor(5.8, 5.8, 7.6, 5.8, 0.5, 1.25, 2.15, WALL_A); // Bagno 1 door
+      addWallWithDoor(7.6, 5.8, 11.4, 5.8, 0.45, 1.3, 2.15, WALL_A); // Studio 5 door
+      // Vertical walls between Cucina 2 | B2 | B1 | Studio 5
+      addWall(4.2, 5.8, 4.2, 9.2, 0, H, WALL_B);
+      addWall(5.8, 5.8, 5.8, 9.2, 0, H, WALL_B);
+      addWall(7.6, 5.8, 7.6, 9.2, 0, H, WALL_B);
+
+      // --- FURNITURE (COHERENT WITH ALL 8 RENDERS) ---
+      // 1. Entrance bench & wood slats (Ingresso 1)
+      addBox(0.25, 0.25, 3.85, 1.65, 0.48, 4.25, '#c79f72', '#a88156');
+      // 2. Kitchen cabinetry run along West wall of Cucina 2
+      addBox(1.44, 0, 5.9, 2.08, 2.35, 8.8, '#cfc7bc', '#bfb6a8', '#c6beb2');
+      // 2b. Kitchen Island (vertical North-South, matching Render 02 & Render 03!)
+      addBox(2.75, 0, 5.75, 3.55, 0.92, 7.85, '#eee9e1', '#ded8ce', '#e5dfd6');
+      // 3 Bar stools on East side of Island
+      [6.1, 6.8, 7.5].forEach(sz => addBox(3.62, 0, sz - 0.18, 3.96, 0.66, sz + 0.18, '#d4cabd', '#a89c8d'));
+      // 3. Salone: TV Console on West wall
+      addBox(2.64, 0.22, 1.1, 3.12, 0.58, 3.1, '#c79f72', '#a88156');
+      addBox(2.64, 1.05, 1.4, 2.7, 1.82, 2.8, '#262626', '#1a1a1a'); // TV
+      // 3b. Salone: L-Sofa on East wall + Coffee table
+      addBox(6.45, 0, 0.75, 7.52, 0.72, 3.25, '#e2dbd0', '#cbc3b6');
+      addBox(5.55, 0, 2.35, 6.45, 0.44, 3.25, '#e2dbd0', '#cbc3b6'); // Chaise
+      addBox(5.2, 0, 1.25, 6.05, 0.36, 1.95, '#e5ddd2', '#ccc3b6'); // Travertine table
+      // 3c. Salone: Oak Dining table
+      addBox(4.0, 0.70, 2.95, 5.2, 0.76, 3.95, '#c9a173', '#a68055');
+      // 4. Bagno 2: Tall laundry cabinet + vanity + glass shower
+      addBox(5.15, 0, 6.0, 5.76, 2.2, 6.85, '#cfc7bc', '#bfb6a8'); // Laundry column
+      addBox(5.25, 0.45, 7.05, 5.76, 0.85, 7.75, '#c79f72', '#a88156'); // Vanity
+      addWall(4.25, 8.25, 5.75, 8.25, 0, 2.1, GLASS, 'rgba(120,100,80,0.4)', 1.5, 'glass'); // Shower glass
+      // 5. Bagno 1: Oak vanity + glass walk-in shower
+      addBox(5.84, 0.45, 6.2, 6.42, 0.85, 7.25, '#c79f72', '#a88156');
+      addWall(5.85, 8.1, 7.25, 8.1, 0, 2.1, GLASS, 'rgba(120,100,80,0.4)', 1.5, 'glass');
+      // 6. Camera Suite 8: King bed against East wall + nightstands
+      addBox(9.25, 0, 1.25, 11.35, 0.56, 3.15, '#e4ddd2', '#cfc7ba');
+      addBox(11.18, 0.56, 1.2, 11.36, 1.18, 3.2, '#d8d0c4', '#c5bdb0'); // Headboard
+      addBox(10.8, 0.25, 0.65, 11.35, 0.48, 1.15, '#c79f72', '#a88156');
+      addBox(10.8, 0.25, 3.25, 11.35, 0.48, 3.75, '#c79f72', '#a88156');
+      // 7. Cabina Armadio 7: Oak shelving
+      addBox(10.85, 0, 4.45, 11.36, 2.3, 5.76, '#b89066', '#9a754e');
+      addBox(9.65, 0, 5.3, 10.85, 2.3, 5.76, '#b89066', '#9a754e');
+      // 8. Studio 5: Bookcase & oak desk on West wall, Sofa-bed on East wall
+      addBox(7.64, 0, 6.4, 8.05, 2.4, 8.6, '#cfc7bc', '#b8ae9f'); // Bookcase
+      addBox(8.05, 0.70, 7.0, 9.25, 0.76, 8.1, '#c9a173', '#a68055'); // Desk
+      addBox(10.4, 0, 6.55, 11.35, 0.74, 8.55, '#e2dbd0', '#cbc3b6'); // Sofa bed
+    }
+
+    buildApartmentGeometry();
+
+    // Clip polygon against near plane z = zNear (Sutherland-Hodgman)
+    function clipNear(pts, zNear) {
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % pts.length];
+        const aIn = a[2] >= zNear;
+        const bIn = b[2] >= zNear;
+        if (aIn) out.push(a);
+        if (aIn !== bIn) {
+          const t = (zNear - a[2]) / (b[2] - a[2]);
+          out.push([
+            a[0] + (b[0] - a[0]) * t,
+            a[1] + (b[1] - a[1]) * t,
+            zNear
+          ]);
+        }
+      }
+      return out;
+    }
+
+    function detectRoomName(x, z) {
+      if (z < 0) return "Balcone Alto (Nord)";
+      if (z > 9.2) return "Balcone Cucina (Sud)";
+      if (z <= 4.4) return x < 7.6 ? "Salone · Open Space (9)" : "Camera Suite (8)";
+      if (z <= 5.8) {
+        if (x < 2.6) return "Ingresso (1)";
+        if (x < 4.2) return "Open Space · Transizione";
+        if (x < 9.6) return "Corridoio / Antibagno (6)";
+        return "Cabina Armadio (7)";
+      }
+      if (x < 4.2) return "Cucina & Isola (2)";
+      if (x < 5.8) return "Bagno 2 · Lavanderia (3)";
+      if (x < 7.6) return "Bagno 1 · Padronale (4)";
+      return "Studio / Stanza Ospiti (5)";
+    }
+
+    function meterToMap(mx, mz) {
+      // Map X: 0..11.4 -> SVG x: 16..335; Map Z: 0..9.2 -> SVG y: 34..268
+      return {
+        x: 16 + (mx / 11.4) * (335 - 16),
+        y: 34 + (mz / 9.2) * (268 - 34)
+      };
+    }
+
+    function render3D() {
+      if (currentMode === 'photo') return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const W = rect.width, HH = rect.height;
+
+      // Theme-aware sky & backdrop
+      const styles = getComputedStyle(document.documentElement);
+      const bgCol = styles.getPropertyValue('--background').trim() || '#1a1a1a';
+      const fgCol = styles.getPropertyValue('--foreground').trim() || '#eee';
+
+      // Sky gradient in FPS, clean backdrop in Dollhouse
+      if (currentMode === 'fps') {
+        const g = ctx.createLinearGradient(0, 0, 0, HH);
+        g.addColorStop(0, '#c8d9e8');
+        g.addColorStop(0.5, '#e8e2d8');
+        g.addColorStop(1, '#c4b8a8');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, HH);
+      } else {
+        ctx.fillStyle = bgCol;
+        ctx.fillRect(0, 0, W, HH);
+      }
+
+      // Camera matrix
+      let camX, camY, camZ, cosY, sinY, cosP, sinP, fov;
+      if (currentMode === 'fps') {
+        camX = fpsState.x; camY = fpsState.y; camZ = fpsState.z;
+        // yaw=0 looks +X (East), yaw=-PI/2 looks -Z (North), yaw=+PI/2 looks +Z (South)
+        const fx = Math.cos(fpsState.yaw) * Math.cos(fpsState.pitch);
+        const fy = Math.sin(fpsState.pitch);
+        const fz = Math.sin(fpsState.yaw) * Math.cos(fpsState.pitch);
+        // Right vector = cross(up(0,1,0), forward) -> (-fz, 0, fx) normalized
+        const rLen = Math.hypot(fx, fz) || 1;
+        const rx = -fz / rLen, rz = fx / rLen;
+        // True up = cross(forward, right)
+        const ux = -fy * rz, uy = rLen, uz = fy * rx;
+        fov = W * 0.72;
+
+        const drawList = [];
+        for (const q of quads) {
+          const camPts = q.pts.map(p => {
+            const dx = p[0] - camX, dy = p[1] - camY, dz = p[2] - camZ;
+            return [
+              dx * rx + dz * rz,
+              dx * ux + dy * uy + dz * uz,
+              dx * fx + dy * fy + dz * fz
+            ];
+          });
+          const clipped = clipNear(camPts, 0.16);
+          if (clipped.length < 3) continue;
+          let avgZ = 0;
+          for (const cp of clipped) avgZ += cp[2];
+          avgZ /= clipped.length;
+          // Small bias so floor draws beneath furniture & glass draws last
+          const bias = q.category === 'floor' ? 0.55 : (q.category === 'glass' ? -0.05 : 0);
+          drawList.push({ clipped, avgZ: avgZ + bias, q });
+        }
+        drawList.sort((a, b) => b.avgZ - a.avgZ);
+
+        for (const item of drawList) {
+          ctx.beginPath();
+          item.clipped.forEach((p, idx) => {
+            const sx = W / 2 + (p[0] / p[2]) * fov;
+            const sy = HH / 2 - (p[1] / p[2]) * fov;
+            if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          });
+          ctx.closePath();
+          ctx.fillStyle = item.q.color;
+          ctx.fill();
+          if (item.q.stroke) {
+            ctx.strokeStyle = item.q.stroke;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        // Update HUD & Live Minimap cone
+        roomHud.textContent = detectRoomName(fpsState.x, fpsState.z);
+        const mp = meterToMap(fpsState.x, fpsState.z);
+        liveDot.setAttribute('cx', mp.x.toFixed(1));
+        liveDot.setAttribute('cy', mp.y.toFixed(1));
+        liveDot.classList.remove('hidden');
+        setCone(mp.x, mp.y, (fpsState.yaw * 180) / Math.PI);
+      } else {
+        // DOLLHOUSE ORBIT 3D
+        const dist = dollState.dist;
+        camX = dollState.cx + Math.cos(dollState.yaw) * Math.cos(dollState.pitch) * dist;
+        camY = 1.0 + Math.sin(dollState.pitch) * dist;
+        camZ = dollState.cz + Math.sin(dollState.yaw) * Math.cos(dollState.pitch) * dist;
+
+        let fx = dollState.cx - camX, fy = 0.8 - camY, fz = dollState.cz - camZ;
+        const fl = Math.hypot(fx, fy, fz);
+        fx /= fl; fy /= fl; fz /= fl;
+        const rLen = Math.hypot(fx, fz) || 1;
+        const rx = -fz / rLen, rz = fx / rLen;
+        const ux = -fy * rz, uy = rLen, uz = fy * rx;
+        fov = W * 0.92;
+
+        const drawList = [];
+        for (const q of quads) {
+          const camPts = q.pts.map(p => {
+            const py = (q.category === 'wall' || q.category === 'glass') ? Math.min(p[1], HD) : p[1];
+            const dx = p[0] - camX, dy = py - camY, dz = p[2] - camZ;
+            return [
+              dx * rx + dz * rz,
+              dx * ux + dy * uy + dz * uz,
+              dx * fx + dy * fy + dz * fz
+            ];
+          });
+          const clipped = clipNear(camPts, 0.5);
+          if (clipped.length < 3) continue;
+          let avgZ = 0;
+          for (const cp of clipped) avgZ += cp[2];
+          avgZ /= clipped.length;
+          const bias = q.category === 'floor' ? 1.2 : 0;
+          drawList.push({ clipped, avgZ: avgZ + bias, q });
+        }
+        drawList.sort((a, b) => b.avgZ - a.avgZ);
+
+        for (const item of drawList) {
+          ctx.beginPath();
+          item.clipped.forEach((p, idx) => {
+            const sx = W / 2 + (p[0] / p[2]) * fov;
+            const sy = HH / 2 - (p[1] / p[2]) * fov;
+            if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          });
+          ctx.closePath();
+          ctx.fillStyle = item.q.color;
+          ctx.fill();
+          if (item.q.stroke) {
+            ctx.strokeStyle = item.q.stroke;
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          }
+        }
+        roomHud.textContent = "Plastico 3D · Trascina per ruotare · Rotella per zoom";
+        liveDot.classList.add('hidden');
+        visionCone.setAttribute('d', '');
+      }
+    }
+
+    function teleportFpsTo(pos) {
+      fpsState.x = pos.x;
+      fpsState.z = pos.z;
+      fpsState.yaw = pos.yaw;
+      fpsState.pitch = -0.04;
+      render3D();
+    }
+
+    // Mode Switching
+    const photoStage = document.getElementById('photoStage');
+    const stage3D = document.getElementById('stage3D');
+    const fpsControls = document.getElementById('fpsControls');
+    const hint3D = document.getElementById('hint3D');
+    const modeBtns = {
+      photo: document.getElementById('modePhoto'),
+      fps: document.getElementById('mode3DFps'),
+      doll: document.getElementById('mode3DDoll')
+    };
+
+    function setMode(mode) {
+      currentMode = mode;
+      stopAuto();
+      Object.entries(modeBtns).forEach(([k, btn]) => {
+        const active = k === mode;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer';
+      });
+      if (mode === 'photo') {
+        photoStage.classList.remove('hidden');
+        stage3D.classList.add('hidden');
+        updateMapHighlights();
+      } else {
+        photoStage.classList.add('hidden');
+        stage3D.classList.remove('hidden');
+        if (mode === 'fps') {
+          fpsControls.classList.remove('hidden');
+          hint3D.innerHTML = '<strong class="text-[var(--foreground)]">Prima Persona:</strong> usa <kbd class="px-1 py-0.5 rounded border border-[var(--border)]">W A S D</kbd> o frecce per camminare · <strong>Trascina</strong> per guardarti intorno';
+        } else {
+          fpsControls.classList.add('hidden');
+          hint3D.innerHTML = '<strong class="text-[var(--foreground)]">Plastico 3D Dollhouse:</strong> <strong>Trascina</strong> per ruotare a 360° · <strong>Rotella</strong> per avvicinare';
+        }
+        requestAnimationFrame(render3D);
+      }
+    }
+
+    modeBtns.photo.addEventListener('click', () => setMode('photo'));
+    modeBtns.fps.addEventListener('click', () => setMode('fps'));
+    modeBtns.doll.addEventListener('click', () => setMode('doll'));
+    document.getElementById('btnReset3D').addEventListener('click', () => {
+      if (currentMode === 'fps') teleportFpsTo(VIEWS[currentView].fps);
+      else { dollState.yaw = -0.62; dollState.pitch = 0.68; dollState.dist = 15.2; render3D(); }
+    });
+    document.getElementById('btnMatchPhoto').addEventListener('click', () => {
+      // Find nearest photo viewpoint to current FPS position
+      let best = 0, bestD = 1e9;
+      VIEWS.forEach((v, i) => {
+        const d = Math.hypot(v.fps.x - fpsState.x, v.fps.z - fpsState.z);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      selectView(best, false);
+      setMode('photo');
+    });
+
+    // Pointer Drag & Zoom for 3D Canvas
+    let dragging = false, lastX = 0, lastY = 0;
+    canvas.addEventListener('pointerdown', e => {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (currentMode === 'fps') {
+        fpsState.yaw -= dx * 0.0055;
+        fpsState.pitch = Math.max(-0.55, Math.min(0.45, fpsState.pitch - dy * 0.004));
+      } else {
+        dollState.yaw += dx * 0.008;
+        dollState.pitch = Math.max(0.22, Math.min(1.38, dollState.pitch + dy * 0.007));
+      }
+      render3D();
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('wheel', e => {
+      if (currentMode !== 'doll') return;
+      e.preventDefault();
+      dollState.dist = Math.max(7.5, Math.min(24, dollState.dist + e.deltaY * 0.01));
+      render3D();
+    }, { passive: false });
+
+    // Keyboard & On-screen Movement
+    const keys = {};
+    function stepFps(fwd, strafe) {
+      const speed = 0.16;
+      const nx = fpsState.x + (Math.cos(fpsState.yaw) * fwd - Math.sin(fpsState.yaw) * strafe) * speed;
+      const nz = fpsState.z + (Math.sin(fpsState.yaw) * fwd + Math.cos(fpsState.yaw) * strafe) * speed;
+      fpsState.x = Math.max(0.25, Math.min(11.15, nx));
+      fpsState.z = Math.max(-0.9, Math.min(9.9, nz));
+      render3D();
+    }
+
+    window.addEventListener('keydown', e => {
+      if (currentMode === 'photo') {
+        if (e.key === 'ArrowRight') { stopAuto(); selectView(currentView + 1, true); }
+        if (e.key === 'ArrowLeft') { stopAuto(); selectView(currentView - 1, true); }
+        return;
+      }
+      if (currentMode === 'fps') {
+        const k = e.key.toLowerCase();
+        if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) {
+          e.preventDefault();
+          keys[k] = true;
+        }
+      }
+    });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+    // Hold buttons on-screen D-pad
+    let padHold = null;
+    fpsControls.querySelectorAll('button').forEach(btn => {
+      const moveType = btn.dataset.move;
+      const tick = () => {
+        if (moveType === 'fwd') stepFps(1, 0);
+        if (moveType === 'back') stepFps(-1, 0);
+        if (moveType === 'left') { fpsState.yaw -= 0.07; render3D(); }
+        if (moveType === 'right') { fpsState.yaw += 0.07; render3D(); }
+      };
+      btn.addEventListener('pointerdown', () => { tick(); padHold = setInterval(tick, 50); });
+      btn.addEventListener('pointerup', () => clearInterval(padHold));
+      btn.addEventListener('pointerleave', () => clearInterval(padHold));
+    });
+
+    function animLoop() {
+      if (currentMode === 'fps') {
+        let moved = false;
+        if (keys['w'] || keys['arrowup']) { stepFps(1, 0); moved = true; }
+        if (keys['s'] || keys['arrowdown']) { stepFps(-1, 0); moved = true; }
+        if (keys['a']) { stepFps(0, -1); moved = true; }
+        if (keys['d']) { stepFps(0, 1); moved = true; }
+        if (keys['arrowleft']) { fpsState.yaw -= 0.045; moved = true; }
+        if (keys['arrowright']) { fpsState.yaw += 0.045; moved = true; }
+        if (moved) render3D();
+      }
+      requestAnimationFrame(animLoop);
+    }
+
+    window.addEventListener('resize', render3D);
+    window.addEventListener('themechange', render3D);
+
+    // Init
+    buildMapPinsAndLists();
+    selectView(0, true);
+    requestAnimationFrame(animLoop);
+  </script>
+</body>
+</html>
