@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tour Super 3D — Casa di Nonna (Opzioni A · B · C · D)</title>
+  <title>Tour Super 3D — Casa di Nonna (Opzione B+ Definitiva · A · B · C · D)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -77,20 +77,23 @@
         <p class="text-xs" style="color: var(--muted);">Render 360° Cycles navigabili + Modelli 3D Blender (.glb) in WebGL · Confronta 4 Progetti (A · B · C · D)</p>
       </div>
 
-      <!-- Option A / B / C / D Switcher -->
+      <!-- Option BP / A / B / C / D Switcher -->
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex flex-wrap rounded-lg p-0.5 panel gap-0.5" role="group" aria-label="Scelta progetto">
+          <button id="btnOptBP" class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
+            ★ B+ · Definitiva Design
+          </button>
           <button id="btnOptA" class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
             A · Suite Nord
           </button>
           <button id="btnOptB" class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
-            B · En-Suite + Cinema
+            B · 2 Bagni + Cinema
           </button>
           <button id="btnOptC" class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
             C · Mega-Loft 58m²
           </button>
           <button id="btnOptD" class="px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors">
-            D · Boutique SPA &amp; Gym
+            D · Boutique SPA
           </button>
         </div>
       </div>
@@ -194,6 +197,107 @@
     // In Blender: X = 0..11.25 (Ovest->Est), Y = 0..9.60 (Sud->Nord), Z = 0..2.85 (Su)
     // In Three.js: X = bx, Y = bz, Z = -by  (quindi Nord = -Z, Est = +X, Sud = +Z, Ovest = -X)
     const OPTIONS = {
+      BP: {
+        name: "★ Opzione B+ · Definitiva Design (1 Bagno + Open Space 54,5m²)",
+        glb: "models/casa_opzione_b_plus.glb",
+        panoDir: "pano_bp",
+        summaryTitle: "★ Opzione B+ (Definitiva) — Open Space 54,5 m², 1 Bagno Luxury, Suite+Cabina & Cinema/Studio a Scomparsa",
+        summary: [
+          "MEGA OPEN SPACE ~54,5 m²: demolito l'ex Bagno 3 e TUTTO il corridoio fino al Salone! Ingresso enorme con specchio retroilluminato e boiserie in noce (115 cm liberi per la porta blindata).",
+          "Cucina XXL (4,25×3,60 m) con Isola cannettata in noce & Quarzite Taj Mahal (2,30×1,05 m, passaggi 118 cm Ovest / 105 cm Sud portafinestra) + Parete Lavanderia & Cantinetta Vini a scomparsa sugli scarichi del Bagno 4!",
+          "1 SOLO BAGNO PADRONALE LUXURY (6,5 m², Travertino Romano naturale + specchio ovale LED + doccia walk-in con panca) servito da un mini-antibagno (2,7 m²) a norma: a 1 passo dalla camera ma accessibile agli ospiti senza passare dal letto!",
+          "Camera Padronale (5) comunicante direttamente con Cabina Armadio Boutique (7, larga 2,60 m) via vetro fumé · Sala Cinema 110\" con ARMADIO-STUDIO A SCOMPARSA CON ANTE RIENTRANTI!"
+        ],
+        nodes: [
+          {
+            id: "p01_ingresso", code: "1", short: "Ingresso XXL",
+            title: "1 · Ingresso Scenografico & Vista Mega Open Space (54,5 m²)",
+            bx: 1.85, by: 4.45, bz: 1.52, initYaw: 82,
+            desc: "Ingresso enorme senza più pareti che chiudono la vista: panca in noce/cognac su boiserie cannettata (spazio libero 115 cm per la blindata), grande specchio LED a destra e vista apertissima su Cucina XXL, Madia ex-corridoio e Salone!",
+            links: [
+              { to: 1, label: "Cucina & Isola Cannettata" },
+              { to: 2, label: "Centro Open Space" },
+              { to: 3, label: "Salone & Pranzo" }
+            ]
+          },
+          {
+            id: "p02_cucina_xxl", code: "2", short: "Cucina XXL & Isola",
+            title: "2 · Cucina Gourmet XXL (15,3 m²), Isola Cannettata & Lavanderia Nascosta",
+            bx: 3.65, by: 2.20, bz: 1.52, initYaw: 25,
+            desc: "Assorbendo l'ex Bagno 3 hai una cucina enorme con doppia luce Sud: colonne con gole scure a Ovest (118 cm di passaggio), Isola 2,30×1,05 m in noce cannettato e Quarzite Taj Mahal con 3 sgabelli cognac curvi, e a Est parete filomuro con Cantinetta Vini + Lavanderia a scomparsa!",
+            links: [
+              { to: 0, label: "Ingresso" },
+              { to: 2, label: "Centro Open Space" },
+              { to: 3, label: "Salone" }
+            ]
+          },
+          {
+            id: "p03_open_center", code: "3", short: "Ex-Corridoio Open",
+            title: "3 · Centro Open Space (ex-corridoio inglobato fino al Bagno 4!)",
+            bx: 5.45, by: 4.55, bz: 1.52, initYaw: -15,
+            desc: "Qui prima c'era il corridoio chiuso davanti al bagno: ora è spazio living arioso con madia sospesa in noce/quarzite e quadro gallery a Sud, tavolo scultoreo da 6 posti con sedie curve a Nord, e portale filomuro a Est verso la zona privata!",
+            links: [
+              { to: 1, label: "Cucina & Isola" },
+              { to: 3, label: "Salone" },
+              { to: 4, label: "Disimpegno Notte →" }
+            ]
+          },
+          {
+            id: "p04_salone", code: "4", short: "Salone Design",
+            title: "4 · Salone & Zona Pranzo 6 Posti",
+            bx: 5.00, by: 7.65, bz: 1.52, initYaw: 170,
+            desc: "Divano modulare morbido in bouclé sabbia con cuscini cognac e doppio tavolino rotondo nidificato, parete TV cannettata in noce a Ovest, tavolo scultoreo 6 posti con lampadario a sfere e vista continua fino alla cucina XXL!",
+            links: [
+              { to: 2, label: "Centro Open Space" },
+              { to: 1, label: "Cucina & Isola" },
+              { to: 0, label: "Ingresso" }
+            ]
+          },
+          {
+            id: "p05_disimpegno", code: "5", short: "Antibagno / Notte",
+            title: "5 · Mini-Disimpegno / Antibagno Compatto (solo 2,7 m²!)",
+            bx: 8.05, by: 4.10, bz: 1.52, initYaw: 180,
+            desc: "Il cuore intelligente della pianta: in soli 2,7 m² separa l'Open Space, garantisce l'antibagno a norma per il Bagno Unico (4) accessibile anche agli ospiti senza passare dalla camera, e distribuisce Sala Cinema (Nord) e Master Suite (Sud)!",
+            links: [
+              { to: 2, label: "← Open Space" },
+              { to: 5, label: "Bagno Unico Luxury" },
+              { to: 6, label: "Cinema & Studio" },
+              { to: 7, label: "Camera & Cabina" }
+            ]
+          },
+          {
+            id: "p06_bagno_unico", code: "6", short: "Bagno Luxury",
+            title: "6 · Bagno Padronale Unico (6,5 m² · Travertino Romano Naturale)",
+            bx: 6.72, by: 2.15, bz: 1.50, initYaw: 205,
+            desc: "Un solo bagno fatto come una suite 5 stelle: lastre in Travertino Romano naturale levigato, mobile sospeso cannettato in rovere con specchio ovale LED, rubinetteria bronzo, doccia walk-in XXL con panca in pietra e nicchia luminosa!",
+            links: [
+              { to: 4, label: "← Disimpegno" },
+              { to: 7, label: "Camera & Cabina" }
+            ]
+          },
+          {
+            id: "p07_cinema_stu", code: "7", short: "Cinema & Studio",
+            title: "7 · Sala Home Cinema 110\" & Armadio-Studio a Scomparsa!",
+            bx: 9.45, by: 7.25, bz: 1.52, initYaw: -45,
+            desc: "Ruota 360° per apprezzare l'idea: a Sud-Est la sala cinema pura (schermo 110\" su doghe acustiche in noce, torri bronzo, divano profondo a 2,40 m di distanza); a Nord-Ovest vicino alla luce del balcone l'ARMADIO-STUDIO A SCOMPARSA con ante rientranti nei fianchi, piano estraibile in rovere, monitor su braccio e LED — la sera chiudi le ante e sparisce tutto!",
+            links: [
+              { to: 4, label: "← Disimpegno" },
+              { to: 7, label: "Camera & Cabina" }
+            ]
+          },
+          {
+            id: "p08_suite_cab", code: "8", short: "Camera & Cabina",
+            title: "8 · Master Suite (5) Comunicante con Cabina Armadio Boutique (7)",
+            bx: 9.35, by: 1.75, bz: 1.52, initYaw: 20,
+            desc: "Camera padronale con letto sartoriale a testiera trapuntata verticale, lampade sfera vetro/bronzo, finestra a Sud e ampia porta scorrevole in vetro fumé (1,85 m) aperta direttamente sulla Cabina Armadio Boutique (larga 2,60 m) illuminata a LED verticali!",
+            links: [
+              { to: 4, label: "← Disimpegno" },
+              { to: 5, label: "Bagno Luxury" }
+            ]
+          }
+        ]
+      },
+
       A: {
         name: "Opzione A · Suite Nord + Studio",
         glb: "models/casa_opzione_a.glb",
@@ -652,8 +756,8 @@
     const texCache = new Map();
     const glbCache = new Map();
 
-    // App State
-    let activeOpt = 'A';
+    // App State (parte subito sulla nuova Opzione B+ Definitiva!)
+    let activeOpt = 'BP';
     let activeMode = 'pano'; // 'pano' | 'fps' | 'doll'
     let activeNodeIdx = 0;
     let hideCeilings = true;
@@ -689,10 +793,67 @@
       document.getElementById('optSummaryTitle').textContent = opt.summaryTitle;
       document.getElementById('optSummaryList').innerHTML = opt.summary.map(s => `<li>${s}</li>`).join('');
 
+      const isBP = (activeOpt === 'BP');
       const isB = (activeOpt === 'B');
       const isC = (activeOpt === 'C');
       const isD = (activeOpt === 'D');
       const hasEnSuite = (isB || isC);
+
+      if (isBP) {
+        miniMap.innerHTML = `
+          <!-- Balconi -->
+          <rect x="86" y="10" width="250" height="24" rx="2" fill="var(--muted)" fill-opacity="0.1" stroke="var(--border)" stroke-dasharray="3 2"/>
+          <text x="211" y="22" class="map-sub">Balcone Alto (Nord)</text>
+          <rect x="57" y="268" width="77" height="24" rx="2" fill="var(--muted)" fill-opacity="0.1" stroke="var(--border)" stroke-dasharray="3 2"/>
+          <text x="96" y="280" class="map-sub">Balc. Sud</text>
+
+          <!-- MEGA OPEN SPACE 54.5 m2 (Ingr + Cucina + ex-B3 + Corridoio fino X=7.45 + Salone!) -->
+          <path d="M 86 34 L 228 34 L 228 180 L 178 180 L 178 268 L 57 268 L 57 180 L 18 180 L 18 135 L 86 135 Z" fill="#b88b58" fill-opacity="0.15"/>
+          <rect x="57" y="180" width="121" height="88" fill="#d99b52" fill-opacity="0.13"/>
+          <!-- Cinema/Studio 8 -->
+          <rect x="228" y="34" width="108" height="114" fill="#5a7ea8" fill-opacity="0.17"/>
+          <!-- Mini-Disimpegno Antibagno (X=7.45..8.65, Y=2.65..4.95) -->
+          <rect x="228" y="148" width="34" height="56" fill="var(--muted)" fill-opacity="0.14"/>
+          <!-- Cabina Armadio 7 (X=8.65..11.25) -->
+          <rect x="262" y="148" width="74" height="32" fill="#6c8c78" fill-opacity="0.22"/>
+          <!-- Unico Bagno Luxury 4 -->
+          <rect x="178" y="180" width="50" height="88" fill="#5a8aa8" fill-opacity="0.22"/>
+          <!-- Camera Padronale 5 -->
+          <path d="M 262 180 L 336 180 L 336 268 L 228 268 L 228 204 L 262 204 Z" fill="#6c8c78" fill-opacity="0.16"/>
+
+          <!-- Isola Cannettata & Parete Lavanderia/Vini -->
+          <rect x="108" y="186" width="28" height="54" rx="2" fill="var(--primary)" fill-opacity="0.32" stroke="var(--primary)" stroke-width="1.5"/>
+          <rect x="160" y="182" width="16" height="82" rx="1" fill="var(--muted)" fill-opacity="0.28"/>
+
+          <!-- Outer walls -->
+          <path d="M 86 34 L 336 34 L 336 268 L 57 268 L 57 180 L 18 180 L 18 135 L 86 135 Z" class="map-wall"/>
+          <!-- Internal walls B+ -->
+          <line x1="228" y1="34" x2="228" y2="148" class="map-wall-thin"/>
+          <line x1="228" y1="148" x2="336" y2="148" class="map-wall-thin"/>
+          <line x1="228" y1="148" x2="228" y2="180" stroke="var(--primary)" stroke-width="2.4"/>
+          <line x1="262" y1="148" x2="262" y2="204" class="map-wall-thin"/>
+          <line x1="178" y1="180" x2="228" y2="180" class="map-wall-thin"/>
+          <line x1="228" y1="204" x2="262" y2="204" class="map-wall-thin"/>
+          <!-- Porta vetro fumé Camera 5 <-> Cabina 7 -->
+          <line x1="262" y1="180" x2="275" y2="180" class="map-wall-thin"/>
+          <line x1="275" y1="180" x2="326" y2="180" stroke="var(--primary)" stroke-width="2.6" stroke-dasharray="4 2"/>
+          <line x1="326" y1="180" x2="336" y2="180" class="map-wall-thin"/>
+          <!-- Bagno 4 walls -->
+          <line x1="178" y1="180" x2="178" y2="268" class="map-wall-thin"/>
+          <line x1="228" y1="180" x2="228" y2="268" class="map-wall-thin"/>
+
+          <text x="154" y="68" class="map-lbl">Open Space 54m²</text>
+          <text x="122" y="254" class="map-sub">Cucina XXL</text>
+          <text x="282" y="68" class="map-lbl">Cinema/Studio</text>
+          <text x="299" y="164" class="map-sub">Cabina 7</text>
+          <text x="203" y="248" class="map-sub">Bagno</text>
+          <text x="292" y="246" class="map-lbl">Suite 5</text>
+
+          <path id="visionCone" d="" fill="var(--primary)" fill-opacity="0.26" stroke="var(--primary)" stroke-width="1.2"/>
+          <g id="mapPins"></g>
+          <circle id="liveDot" cx="0" cy="0" r="5" fill="var(--primary)" stroke="var(--bg)" stroke-width="2" class="hidden"/>
+        `;
+      } else {
       const topRightTint = isC ? '#b88b58' : (isB ? '#5a7ea8' : '#6c8c78');
       const topRightLbl = isC ? 'Pranzo/Bar' : (isB ? 'Cinema/Studio' : (isD ? 'Boutique 8' : 'Suite 8'));
       const botRightLbl = hasEnSuite ? 'Camera 5' : (isD ? 'Gym/Studio' : 'Studio 5');
@@ -750,6 +911,7 @@
         <g id="mapPins"></g>
         <circle id="liveDot" cx="0" cy="0" r="5" fill="var(--primary)" stroke="var(--bg)" stroke-width="2" class="hidden"/>
       `;
+      }
 
       visionConeEl = miniMap.querySelector('#visionCone');
       liveDotEl = miniMap.querySelector('#liveDot');
@@ -990,6 +1152,7 @@
     // =========================================================================
     // 6. MODE & OPTION SWITCHING
     // =========================================================================
+    const btnOptBP = document.getElementById('btnOptBP');
     const btnOptA = document.getElementById('btnOptA');
     const btnOptB = document.getElementById('btnOptB');
     const btnOptC = document.getElementById('btnOptC');
@@ -1001,7 +1164,7 @@
     };
 
     function styleButtons() {
-      [ ['A', btnOptA], ['B', btnOptB], ['C', btnOptC], ['D', btnOptD] ].forEach(([k, b]) => {
+      [ ['BP', btnOptBP], ['A', btnOptA], ['B', btnOptB], ['C', btnOptC], ['D', btnOptD] ].forEach(([k, b]) => {
         const on = (activeOpt === k);
         b.style.background = on ? 'var(--primary)' : 'transparent';
         b.style.color = on ? 'var(--primary-fg)' : 'var(--fg)';
@@ -1058,6 +1221,7 @@
       }
     }
 
+    btnOptBP.addEventListener('click', () => setOption('BP'));
     btnOptA.addEventListener('click', () => setOption('A'));
     btnOptB.addEventListener('click', () => setOption('B'));
     btnOptC.addEventListener('click', () => setOption('C'));
